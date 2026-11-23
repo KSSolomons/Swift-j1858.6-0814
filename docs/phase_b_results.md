@@ -253,9 +253,22 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 - **Watch list (local only, not detections):** Fe XVII absorption at **both** 15.01 Å (ΔC 3.4) and 17.05 Å (ΔC 4.7), plus the earlier RGS2-Persistent deficit at 16.76 Å (Fe XVII 16.78). Three lines of one ion all leaning to absorption is a pattern worth one targeted test: fit the Fe XVII lines together (one ion, one velocity), which costs few trials. Mg XII Lyα leans to emission (ΔC 5.4).
 - The limits are relative to the Persistent+Shallow continuum. For comparison with the 2019 detections (Buisson+2020: N VII, O VII, O VIII in emission), convert to the same EW convention and continuum state.
 
+## Targeted test: Fe XVII absorption (2026-11-23)
+`scripts/spex_cli/fe17_absorption_test.py`. One absorber of one ion: the four strong Fe XVII lines (3C 15.014, 3D 15.261, 3F 16.776, 3G 17.051 Å; f ≈ 2.31, 0.59, 0.10, 0.12) with EW ratios fixed by the optically thin (EW ∝ f λ²) or saturated (EW ∝ λ) limit, one free EW. Trials: shift −1000…+1000 km/s (100 km/s steps) × FWHM 100/1000 km/s × both limits = 84. 2000 noise-only simulations with identical trials.
+
+| model | best ΔC (absorption) | EW(3C) | 90% limit EW(3C), at rest |
+|---|---|---|---|
+| thin, 100 km/s | 3.80 (at +300 km/s) | −28 mÅ | > −48 mÅ |
+| thin, 1000 km/s | 3.74 (at +400 km/s) | −30 mÅ | > −51 mÅ |
+| saturated, 100 km/s | 1.60 | −10 mÅ | > −20 mÅ |
+| saturated, 1000 km/s | 1.77 | −11 mÅ | > −22 mÅ |
+
+- **Global p = 0.10 (1.3σ)**; noise-only maximum over the same trials: median 0.65, 90% 3.81, 99% 8.11.
+- **No Fe XVII absorber.** Fitted independently at rest, the lines give 15.01: −29 mÅ (ΔC 3.6); 15.26: −5 (0.1); 16.78: **+45 mÅ emission** (ΔC 4.4); 17.05: −64 mÅ (4.7). The 17.05 Å dip is far too strong for any physical ratio to 15.01 (thin: 15× weaker; saturated: ≤1.1×). In the joint spectrum 16.78 Å is in emission: the RGS2-Persistent deficit is outweighed by the RGS1-Shallow excess. The "pattern" is uncorrelated fluctuations. The quotable result is the limit EW(3C) > −48 mÅ (thin) / > −20 mÅ (saturated), 90%.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Next: targeted Fe XVII absorption test; targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none). Next: targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).

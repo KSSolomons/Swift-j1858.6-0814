@@ -176,6 +176,20 @@ def build():
 <tr><td>Unresolved emission, 25.88 Å</td><td class="num">12.1</td><td class="num">0.091 (1.3σ)</td><td class="num">0.24 (0.7σ)</td></tr>
 <tr><td>Best absorption, 13.74 Å</td><td class="num">10.2</td><td class="num">0.32 (0.5σ)</td><td class="num">0.50 (0σ)</td></tr>
 </tbody></table></div>
+<h3>Limits on the target lines</h3>
+<p>Fitted at rest wavelength on the joint spectrum; 90% ranges of equivalent width (ΔC = 2.706), positive = emission. No line is required (all ΔC &lt; 6).</p>
+<div class="tbl"><table><thead><tr><th>Line</th><th>λ (Å)</th><th>RGS</th><th>Best EW (mÅ)</th><th>90% range (mÅ)</th></tr></thead><tbody>
+<tr><td>N VII Lyα</td><td class="num">24.78</td><td>2</td><td class="num">+143</td><td class="num">+5 … +318</td></tr>
+<tr><td>O VII r / i / f</td><td class="num">21.60 / 21.80 / 22.10</td><td>1</td><td class="num">−65 / +61 / +154</td><td class="num">−164…+72 / −74…+246 / −8…+356</td></tr>
+<tr><td>O VIII Lyα</td><td class="num">18.97</td><td>1+2</td><td class="num">+34</td><td class="num">−13 … +88</td></tr>
+<tr><td>Fe XVII</td><td class="num">17.05</td><td>2</td><td class="num">−65</td><td class="num">−102 … −17</td></tr>
+<tr><td>Fe XVII</td><td class="num">15.01</td><td>1+2</td><td class="num">−29</td><td class="num">−51 … −3</td></tr>
+<tr><td>Ne IX r</td><td class="num">13.45</td><td>2</td><td class="num">−15</td><td class="num">−45 … +20</td></tr>
+<tr><td>Ne X Lyα</td><td class="num">12.13</td><td>2</td><td class="num">0</td><td class="num">−28 … +33</td></tr>
+<tr><td>Mg XI r</td><td class="num">9.17</td><td>1+2</td><td class="num">−9</td><td class="num">−28 … +11</td></tr>
+<tr><td>Mg XII Lyα</td><td class="num">8.42</td><td>1+2</td><td class="num">+30</td><td class="num">+9 … +53</td></tr>
+</tbody></table></div>
+<p class="note">Targeted Fe XVII absorption test: the four strong Fe XVII lines tied by their oscillator strengths, one velocity (±1000 km/s searched). Best ΔC 3.8, global p = 0.10 (1.3σ). The apparent absorption at 17.05 Å is far too strong relative to 15.01 Å for any real Fe XVII absorber, and 16.78 Å is in emission in the joint spectrum, so the hints are unrelated noise. 90% limit on the 15.01 Å line in absorption: EW &gt; −48 mÅ (optically thin) or &gt; −20 mÅ (saturated).</p>
 <p class="note">Checks behind these numbers: the fast simulation code reproduces the SPEX scan (ΔC to ~0.01), noise-only ΔC at a fixed wavelength follows χ²₁ exactly, the fake spectra match the data's goodness of fit, and injected lines are recovered at the expected strength. Along the way, SPEX's neutral absorber was found to produce negative flux at the O I 23.5 Å line core; this affects only a few RGS1 bins there.</p>
 </section>""")
 
@@ -191,7 +205,7 @@ def build():
 
     s.append("""<section id="next"><header><h2>What is next</h2></header>
 <ul>
-<li>Turn the null result into upper limits on the target lines (O VIII, O VII, Ne IX/X, Fe XVII, Mg, Fe XXV/XXVI) by injecting lines into fakes (C5).</li><li>Targeted searches at the §1 lines (small windows, small trial penalty); pn Fe K scan; 10⁴ simulations before quoting anything above ~2.5σ.</li>
+<li>pn Fe K scan for Fe XXV/XXVI absorption (NICER saw Fe XXVI in absorption).</li><li>Targeted windows (±velocity) at the other target lines; compare the limits with the 2019 detections (Buisson et al. 2020); 10⁴ simulations before quoting anything above ~2.5σ.</li>
 <li>1σ errors for the B1 table; alternative continuum (disc blackbody + Comptonisation) for comparison.</li>
 <li>Simulation refinements: refit N<sub>H</sub> per fake and resample the background (both currently make p-values slightly optimistic).</li>
 <li>Later: the 2019 observations (0831791201, 0831791701), already reprocessed, for line recovery checks.</li>
