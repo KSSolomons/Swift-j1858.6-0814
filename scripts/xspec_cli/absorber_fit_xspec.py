@@ -44,6 +44,8 @@ xspec.Fit.statMethod = "cstat"
 xspec.Fit.query = "yes"
 xspec.Fit.nIterations = 1000
 
+FREE_NORM = False  # set by --free-norm: one overall continuum scale free (bb norm tied to pow norm)
+
 EXPR = {"CONT": "TBabs*TBabs*(bbodyrad+powerlaw)",
         "M0": "TBabs*TBabs*(bbodyrad+powerlaw)",
         "M1": "TBabs*TBpcf*(bbodyrad+powerlaw)",
@@ -137,6 +139,11 @@ def build(model, cont):
         par = m(ix[(c, p)])
         par.values = cont[key]["value"]
         par.frozen = True
+    if FREE_NORM:
+        ib, ip = ix[(bb, "norm")], ix[(pw, "norm")]
+        m(ip).values = [cont["pow_norm"]["value"], 1e-5, 0.0, 0.0, 1.0, 1.0]
+        m(ip).frozen = False
+        m(ib).link = f"{cont['bb_norm']['value'] / cont['pow_norm']['value']:.8e} * {ip}"
     # Limits. zxipcf segfaults when a derivative step leaves its table (log xi = 6 edge, reached when the fit
     # tries to make the ionised layer transparent); keep log xi <= 5.0 (as SPEX xabs; transparent there anyway) and Nh >= 0.06 (table floor 0.05).
     # Cap neutral columns at 1e24 cm^-2 (Compton-thick; TBabs/TBpcf would otherwise run off to 1e27).
@@ -158,6 +165,8 @@ def free_params(model, ix):
     if model == "M2":
         f.update({"xabs_nh": ix[("zxipcf", "Nh")], "xabs_logxi": ix[("zxipcf", "log_xi")],
                   "xabs_cvr": ix[("zxipcf", "CvrFract")]})
+    if FREE_NORM:
+        f["pow_norm"] = ix[("powerlaw", "norm")]
     return f
 
 
@@ -256,20 +265,34 @@ def main():
     ap.add_argument("--emin", type=float, default=0.7)
     ap.add_argument("--emax", type=float, default=8.0)
     ap.add_argument("--emin-lowflux", type=float, default=1.0, help="emin for Dipping_LowFlux (as in SPEX)")
+    ap.add_argument("--free-norm", action="store_true",
+                    help="free one overall continuum normalisation (bb/pow ratio fixed at Persistent)")
+    ap.add_argument("--cont-json", help="freeze this continuum instead of refitting Persistent "
+                    "(keys bb_kT, bb_norm, pow_gamma, pow_norm as {'value': x}); e.g. the SPEX fit converted")
+    ap.add_argument("--tag", default="", help="suffix for the output directory absorber<tag>")
     args = ap.parse_args()
+    global FREE_NORM
+    FREE_NORM = args.free_norm
     pn = REPO / "products" / args.obsid / "pn"
     spec_dir, xs = pn / "spec", pn / "xspec"
     (xs / "Persistent").mkdir(parents=True, exist_ok=True)
 
-    cont = fit_persistent(spec_dir, xs / "Persistent", args.emin, args.emax)
-    print(f"Persistent continuum: W={cont['stat']:.1f} exp {cont['C_expected']:.1f}+-{cont['C_expected_rms']:.1f} "
+    if args.cont_json:
+        cont = json.loads(Path(args.cont_json).read_text())
+        print(f"Continuum from {args.cont_json}: " + "  ".join(f"{k}={cont[k]['value']:.4g}" for k in
+                                                              ("bb_kT", "bb_norm", "pow_gamma", "pow_norm")))
+    else:
+        cont = fit_persistent(spec_dir, xs / "Persistent", args.emin, args.emax)
+    if not args.cont_json:
+        print(f"Persistent continuum: W={cont['stat']:.1f} exp {cont['C_expected']:.1f}+-{cont['C_expected_rms']:.1f} "
           f"(dof {cont['dof']}) | " + "  ".join(f"{k}={cont[k]['value']:.4g}" for k in
                                                 ("loc_nh", "bb_kT", "bb_norm", "pow_gamma", "pow_norm"))
           + f" | no-bb W={cont['stat_no_bb']:.1f}", flush=True)
 
     for interval in args.intervals.split(","):
         emin = args.emin_lowflux if interval == "Dipping_LowFlux" else args.emin
-        out = xs / interval / "absorber"
+        tag = args.tag or ("_freenorm" if args.free_norm else "")
+        out = xs / interval / f"absorber{tag}"
         out.mkdir(parents=True, exist_ok=True)
         summ = out / "summary.json"
         allres = json.loads(summ.read_text()) if summ.exists() else {}  # merge: keep models not rerun

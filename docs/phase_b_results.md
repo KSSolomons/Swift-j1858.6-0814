@@ -119,8 +119,30 @@ Interpretation:
 - **The ionised absorber is not robust.** It is needed only in the mixed Dipping average (log ξ ≈ 1.2–1.45). In LowFlux the second layer is neutral; in HighFlux it is absent. The Dipping "ionised" layer probably mimics a superposition of different neutral columns (a mixture of dip depths), not a photoionised absorber. Finer flux slicing would test this.
 - **Shallow is not an absorption state.** Its rate is above Persistent (8.55 vs 8.30 c/s) and its fitted N_H,loc is *below* Persistent. Absorption-only fails at 12–13σ in both codes, so the intrinsic continuum varied. Treat it as a second persistent state, or fit with a free normalisation.
 
+### Shallow with a free continuum normalisation
+One overall scale free, bb/pow ratio fixed at Persistent (`--free-norm` in both scripts):
+
+| | M0 | M1 | M2 | scale vs Persistent | N_H,loc |
+|---|---|---|---|---|---|
+| XSPEC W (exp 81 ± 13) | **94 (+1.0σ)** | 91 | 87 | 1.039 | 11.6×10²⁰ (Persistent 10.7) |
+| SPEX C (exp 82 ± 13) | 127 (+3.5σ) | 120 | — | 1.038 | 6.6×10²⁰ (Persistent 5.9) |
+
+Shallow is the persistent state about 4% brighter, with essentially the Persistent column; no partial covering or ionised layer is required (XSPEC ΔW = 3 for M1, 7 for M2). Both codes agree on the 3.8–3.9% scale. **Shallow should be treated as a persistent-type interval, not a dip.**
+
+### Is the SPEX–XSPEC offset from the continuum? No.
+XSPEC was refitted with the **SPEX** Persistent continuum frozen (converted to XSPEC units, `products/0865600201/phase_b/spex_persistent_cont_xspec_units.json`, `--cont-json --tag _spexcont`):
+
+| W (XSPEC) | own continuum | SPEX continuum |
+|---|---|---|
+| Dipping M2 | 106.3 | 107.9 |
+| LowFlux M2 | 82.3 | 83.6 |
+| HighFlux M1 / M2 | 111.7 / 106.5 | 109.7 / 104.7 |
+| Shallow M1 (norm frozen) | 252 | 274 |
+
+All absorber parameters agree within 1σ. The dip offset (SPEX higher by ΔC ≈ 25–100) is therefore **not** from the two continua. It is also present for Shallow with only ~10²¹ cm⁻² of absorption (127 vs 94), so it is not mainly high-N_H cross-sections either. It appears in the high-count intervals (Shallow 282k counts) but not in Persistent (129k: 68.6 vs 71.6). Remaining suspects: binning (`obin` vs ftgrouppha opt), and SPEX fitting C-stat to background-subtracted spectra while XSPEC uses W-stat with the background modelled. A same-grouping comparison would settle it.
+
 Caveats and open points:
-- SPEX is systematically worse than XSPEC for the same model, by ΔC ≈ 25–100 in M1/M2 (and its M0 minima sit at lower N_H). Likely causes: different neutral cross-sections at high N_H (TBabs with grains/H₂ vs `hot`), each code freezing its own Persistent continuum, and C-stat vs W-stat with different binning (`obin` vs ftgrouppha opt). Not yet resolved. XSPEC is the more converged reference (multi-start); SPEX uses one start (from the XSPEC solution for LowFlux and Dipping).
+- SPEX is systematically worse than XSPEC for the same model, by ΔC ≈ 25–100 in M1/M2 (and its M0 minima sit at lower N_H). Not from the continuum (see above); binning and background-statistic treatment remain to be tested. XSPEC is the more converged reference (multi-start); SPEX uses one start (from the XSPEC solution for LowFlux and Dipping).
 - Single-start fits got stuck repeatedly: SPEX M1 initially pinned f = 1 at C = 1877 / 2089. Any further SPEX dip fits need several starts.
 - XSPEC `zxipcf` segfaults if a fit steps outside its table (log ξ ≥ 6 or N_H ≤ 0.05×10²²). The script now caps log ξ ≤ 5 and N_H ≥ 0.06; zero crashes in the final run.
 - An early SPEX run left `hot` T free (fixed). Its numbers are superseded.
@@ -128,7 +150,6 @@ Caveats and open points:
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
-- Resolve the SPEX–XSPEC ΔC offset in the dip fits (swap continua; compare `hot` vs TBabs on a fixed model).
-- Shallow with a free continuum normalisation (`--free-norm` in SPEX, equivalent in XSPEC).
+- Resolve the SPEX–XSPEC ΔC offset: continuum swap done (not the cause). Next, same grouping in both codes, and SPEX with W-stat or a modelled background.
 - RGS dip spectra with the pn continuum + absorber frozen, local N_H free.
 - Alternative continuum `dbb + comt` (ΔC comparison).
