@@ -291,13 +291,53 @@ def fig_rgs():
     plt.close(fig)
 
 
+def fig_rgs_joint():
+    """Joint Persistent+Shallow RGS fit: data/model per interval in 0.5 A bins (instrument norms applied)."""
+    p = REPO / "products" / OBS / "rgs" / "spex" / "joint_Persistent_Shallow" / "baseline" / "rgs_data.qdp"
+    if not p.exists():
+        print("no joint dump yet")
+        return
+    blocks = read_adum(p)
+    names = [("Persistent", "RGS1"), ("Persistent", "RGS2"), ("Shallow", "RGS1"), ("Shallow", "RGS2")]
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
+    edges = np.arange(7, 28.01, 0.5)
+    for b, (iv, inst) in zip(blocks[:4], names):
+        ax = axes[0 if iv == "Persistent" else 1]
+        x, w, d, e, mo = b[:, 0], 2 * b[:, 1], b[:, 3], b[:, 4], b[:, 6]
+        ok = (w >= 0.015) & (w <= 0.3)
+        c, R, E = [], [], []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            s = ok & (x >= lo) & (x < hi)
+            M = (mo[s] * w[s]).sum()
+            if s.sum() == 0 or M <= 0:
+                continue
+            c.append(0.5 * (lo + hi))
+            R.append((d[s] * w[s]).sum() / M)
+            E.append(np.sqrt(((e[s] * w[s]) ** 2).sum()) / M)
+        shade = COL[iv] if inst == "RGS1" else INK2
+        ax.errorbar(np.array(c) + (0.06 if inst == "RGS2" else -0.06), R, E, 0.25, fmt="o", ms=3.5,
+                    color=shade, ecolor=shade, elinewidth=0.9, label=inst)
+    for ax, iv in zip(axes, ["Persistent", "Shallow"]):
+        ax.axhline(1, color=INK2, lw=1)
+        ax.set_ylim(0.4, 1.8)
+        ax.set_ylabel("data / model")
+        ax.text(0.01, 0.92, f"{LABEL[iv]} (own normalisation)", transform=ax.transAxes, fontsize=9, va="top", color=INK)
+        ax.legend(fontsize=8, loc="upper right", ncol=2)
+    axes[-1].set_xlabel("wavelength (Å)   — 0.5 Å bins for display")
+    fig.suptitle("Joint RGS fit, Persistent + Shallow, one shared model (C = 1234.9, expected 1202 ± 50)",
+                 x=0.02, ha="left", color=INK)
+    fig.tight_layout()
+    fig.savefig(OUT / "rgs_joint_ratio.png", dpi=150)
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     xspec.Xset.chatter = 0
-    which = sys.argv[1:] or ["spectra", "residuals", "ladder", "unfolded", "rgs"]
+    which = sys.argv[1:] or ["spectra", "residuals", "ladder", "unfolded", "rgs", "rgs_joint"]
     for w in which:
         {"spectra": fig_spectra, "residuals": fig_residuals, "ladder": fig_ladder,
-         "unfolded": fig_unfolded, "rgs": fig_rgs}[w]()
+         "unfolded": fig_unfolded, "rgs": fig_rgs, "rgs_joint": fig_rgs_joint}[w]()
         print("done", w, flush=True)
 
 

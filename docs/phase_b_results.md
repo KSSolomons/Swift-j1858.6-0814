@@ -188,9 +188,26 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 - χ² about the mean: RGS1 7.5/9; RGS2 21.8/9, driven by 25–27 Å (ratio 1.95 ± 0.32, +3.0σ; RGS1 there +1.2σ) and 15–17 Å (−2.2σ).
 - **No broad soft-band trend:** no smooth correction is needed. The RGS2 excess at > 25 Å lies past the O K edge, where the source is weak and the smoothed background dominates. Watch it (O abundance / background) but do not model it now.
 
+## Phase C baseline: joint Persistent + Shallow RGS fit (2026-11-23)
+`scripts/spex_cli/rgs_joint_fit.py` → `rgs/spex/joint_Persistent_Shallow/baseline/`. Four instruments (RGS1/RGS2 × Persistent/Shallow), one shared model: pn continuum shape and bb/pow ratio frozen; local N_H and overall level free and shared. Every instrument except RGS1-Persistent has a free normalisation. A3 masks are re-mapped to all four; smoothed background, 7–28 Å, obin, C-stat.
+
+| | value |
+|---|---|
+| C (expected) | **1234.9** (1201.7 ± 49.7, +0.7σ) |
+| N_H,loc (shared) | 8.0 ± 0.6 ×10²⁰ cm⁻² |
+| level (pow norm) | 1.053 ± 0.029 |
+| RGS2/RGS1 Persistent | 0.984 |
+| Shallow scale RGS1 / RGS2 | 0.944 / 0.963 |
+
+- **Why Shallow is fainter in RGS but brighter in pn:** raw net RGS rates Shallow/Persistent are 0.956 (RGS1) and 0.977 (RGS2), while pn is 1.03. So Shallow carries slightly more soft absorption, consistent with its small dips (segments B and A are harder). This, and not pn/RGS calibration, explains why RGS Shallow alone wanted a higher N_H (8.8 vs 6.5 ×10²⁰).
+- **Shared N_H is acceptable:** the separate fits sum to 586.6 + 645.0 = 1231.6 on identical binning (expected 1201.2), so sharing N_H costs ΔC = 3.3 for 1 parameter (~1.8σ).
+- Residuals (`phase_b/figures/rgs_joint_ratio.png`, data/model in 0.5 Å bins): flat within ~10% at 7–20 Å in both intervals; noisy above 22 Å with the known weak excess past the O K edge. Watch: RGS1-Shallow 16.75 Å high (1.31 ± 0.11), near the RGS2-Persistent deficit at 16.76 Å (Fe XVII 16.78 Å).
+- **Interval decision (2026-11-23, with Kyle):** Persistent stays a separate interval because it is the most stable (1.6% rms vs 3–8% in Shallow segments). Shallow's small dips are ~2% of its counts (3σ rate cut) and are kept. Lines are searched in the joint fit, and every candidate must be checked in Persistent and Shallow separately (and with the 3σ small-dip cut as a robustness test).
+- **Mask-edge sliver bins:** handled in the scan, not in the data. Trial lines within 0.05 Å of a mask edge are skipped.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- Phase C setup: joint Persistent + Shallow RGS (separate scales), sliver-bin removal at mask edges.
-- pn/RGS N_H offset (Shallow 2.7σ): joint pn+RGS fit with N_H tied, or free O abundance.
+- ~~Phase C setup: joint Persistent + Shallow RGS~~ done (baseline above). Next: line scan on it, skipping mask edges.
+- ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).

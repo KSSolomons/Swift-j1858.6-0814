@@ -163,7 +163,9 @@ def build():
 <tr><td>Shallow</td><td class="num">645.0</td><td class="num">611 ± 35</td><td class="num bad">8.8 ± 0.8×10<sup>20</sup></td><td class="num">6.6×10<sup>20</sup></td><td class="num">1.022 (1.038)</td></tr>
 <tr><td>Dip, high flux</td><td class="num">564.6</td><td class="num">557 ± 32</td><td class="num">1.71×10<sup>22</sup></td><td class="num">1.64×10<sup>22</sup></td><td class="num">1.03 (1.00)</td></tr>
 <tr><td>Dipping (all)</td><td class="num">495.3</td><td class="num">542 ± 34</td><td class="num">4.9×10<sup>22</sup></td><td class="num">6.5×10<sup>22</sup></td><td class="num">0.94 (1.00)</td></tr>
-</tbody></table></div></section>""")
+</tbody></table></div>""")
+    s.append(img("phase_b/figures/rgs_joint_ratio.png", "joint RGS fit residuals", "Phase C baseline: Persistent and Shallow RGS fitted together with one shared model and a separate normalisation for each spectrum (C = 1234.9, expected 1202 ± 50). Data/model in 0.5 Å bins. Both are flat within ~10% up to 20 Å. Shallow is 2–6% fainter than Persistent in RGS although 3% brighter in pn: it has slightly more soft absorption from its small dips, which also explains the higher N<sub>H</sub> RGS found for Shallow alone. Sharing one N<sub>H</sub> costs ΔC = 3.3 (~1.8σ)."))
+    s.append("""</section>""")
 
     s.append("""<section id="statistic"><header><div class="eyebrow">Phase B · method</div><h2>Fit statistic: why pn now uses W-stat</h2>
 <p>SPEX C-stat was 25–100 higher than XSPEC for the same models. Swapping continua between the codes changed nothing; the cause is the statistic.</p></header>
@@ -177,8 +179,7 @@ def build():
 
     s.append("""<section id="next"><header><h2>What is next</h2></header>
 <ul>
-<li>Phase C setup: joint Persistent + Shallow RGS fit (one scale each), about 13 800 net counts, 3× Persistent alone; drop sliver bins at mask edges.</li>
-<li>Resolve the small pn/RGS N<sub>H</sub> offset (Shallow 2.7σ): tie N<sub>H</sub> in a joint pn+RGS fit, or free the O abundance.</li>
+<li>Phase C line scan on the joint Persistent + Shallow RGS baseline (~13 800 net counts, 3× Persistent alone), skipping trial lines within 0.05 Å of a mask edge; every candidate checked in each interval separately.</li>
 <li>1σ errors for the B1 table; alternative continuum (disc blackbody + Comptonisation) for comparison.</li>
 <li>Line-search simulations (C4) must resample the background and draw the pn continuum from its covariance.</li>
 <li>Later: the 2019 observations (0831791201, 0831791701), already reprocessed, for line recovery checks.</li>
