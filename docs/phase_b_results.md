@@ -278,12 +278,62 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
   - **it is mostly Shallow's continuum shape.** Freeing Shallow's Γ, kT and N_H over 0.7–10 keV improves the baseline by ΔW 28.8 (Γ 1.551 → 1.643), and the line drops to ΔW 8.9 (local ~3σ, before trials). Over 0.7–8 keV with free shape: 14.2;
   - above 8 keV Shallow's residuals stay negative (8.30 keV −3.2σ, 8.46 −3.0σ, 9.14 −2.8σ), a broad deficit that a narrow line cannot make; it lies between the instrumental Ni Kα 7.47 / Cu Kα 8.04 / Zn Kα 8.64 keV background lines;
   - background checks: Shallow's own background (0.41 ×10⁻³ c/s/column, 7.6–8.0 keV) matches the eclipse source-column background (0.39 ± 0.07); Persistent's is lower (0.28). Using the summed Persistent+Shallow background, Shallow keeps ΔW 15.4. So it is not a Shallow background fluctuation, as first suspected.
-- **Method lesson:** for pn line scans each interval needs its own fitted continuum shape. "Shallow = Persistent × 1.04" was adequate for the dip modelling (0.7–8 keV) but leaves a high-energy slope difference that a scan reads as an edge "line". Redo the pn scan with per-interval free shape (linearised continuum freedom in data and simulations) before quoting pn limits.
+- **Method lesson:** for pn line scans each interval needs its own fitted continuum shape. "Shallow = Persistent × 1.04" was adequate for the dip modelling (0.7–8 keV) but leaves a high-energy slope difference that a scan reads as an edge "line". Redone below (version 2), which supersedes this section's numbers.
 - Bug caught: after `AllData -= n`, PyXspec resets the Gaussian norm's lower limit to 0 (negative values blocked); re-set the range after any data change.
+
+## pn Fe K search, version 2: per-interval continuum + background systematics (2026-11-23)
+`scripts/xspec_cli/pn_fek_freecont.py` (outputs `pn/xspec/fek_freecont/<inst|noinst>_<own|eclipse|pooled>/`). **Supersedes version 1.**
+
+Setup:
+- 0.7–10 keV, W-stat, Persistent + Shallow.
+- Each interval has its own XSPEC best-fit continuum: loc N_H, kT, bb norm, Γ, pow norm, so 10 parameters.
+- In every line fit, on the data and on every fake, those 10 parameters are refitted with the line. The model is linearised around the XSPEC best fit: μ = μ₀ + Σ pₖ ∂μ/∂θₖ, with derivatives from XSPEC.
+- **Validated against full non-linear XSPEC fits (line + all continuum parameters free): ΔW agrees to ≤ 0.02; baseline W equal to 3 decimals.**
+
+**What extending to 10 keV exposed: a background systematic, not a line.**
+- With per-interval continua over 0.7–10 keV, the scan finds "absorption" at 8.35 keV with ΔW 24.
+- With the 81-ks pooled RAWX 2–4 background, which has less Poisson noise, it gets stronger (ΔW 31). So it is systematic, not a background fluctuation.
+- With the eclipse-totality spectrum of the **source** columns as background, it disappears.
+- Count rates per unit area, 8.2–8.5 keV (10⁻¹⁰ c/s/BACKSCAL):
+  - background columns: Shallow 6.1 ± 0.7, Persistent 5.0 ± 0.9;
+  - source columns in totality: 3.7 ± 0.6.
+- The CCD-edge background columns carry more instrumental line emission (Ni Kα 7.47, Cu Kα 8.04, Ni Kβ 8.26, Zn Kα 8.63, Cu Kβ 8.90 keV) than the source columns. Scaled ×7, that over-subtracts. The version-1 feature at 7.8 keV is the same effect plus the continuum-shape mismatch.
+- **Remedy (default):** unresolved nuisance Gaussians at 7.47, 8.04, 8.26, 8.63, 8.90 and 9.57 keV.
+  - Each has one free norm, of either sign, shared by the two intervals, and sits in the XSPEC model, so the expansion point is the exact non-linear fit.
+  - They are refitted in the data and in every fake.
+  - With the edge-column backgrounds all six norms come out negative (largest at 8.26 keV), as expected for over-subtraction; with the eclipse background they are mixed in sign.
+  - They improve the baseline by ΔW 24 (own background) and 38 (pooled).
+  - The blind grid stops at 7.3 keV, below the first instrumental line.
+- Continuum with nuisance terms (own background): Persistent Γ 1.57, kT 0.65, N_H(loc) 0.117; Shallow Γ 1.60, kT 0.68, N_H 0.137 (10²² cm⁻²).
+
+Grid 5.5–7.3 keV in 0.05 keV steps, σ = 0 and 0.1 keV. **10 000 simulations**, with source and background resampled and the 16 nuisance parameters refitted in each fake (median refit gain 15.5, as expected).
+
+| test | own bkg (default) | pooled bkg | eclipse bkg |
+|---|---|---|---|
+| targeted Fe XXV + XXVI absorption, v = −5000…+1000 km/s | ΔW 0.64, **p = 0.76** | 1.05 | 1.16 |
+| strongest absorption, blind (≤ 7.3 keV) | ΔW 0.44 (7.15 keV) | 0.68 | 0.89 |
+| strongest emission, blind | ΔW 5.45, 6.40 keV σ 0.1 (p_same 0.12, p_whole 0.28) | 7.9 (6.45 keV) | 4.3 (5.7 keV) |
+
+**90% EW limits** (ΔW = 2.706, continuum and nuisance terms profiled; unresolved; relative to the exposure-weighted continuum):
+
+| line | at rest (own) | own, worst over −5000…+1000 km/s | eclipse bkg, worst | pooled bkg, worst |
+|---|---|---|---|---|
+| Fe XXV Heα 6.700 | −14.0 < EW < +13.6 eV | −14.0 eV | −22.6 eV | −9.7 eV |
+| Fe XXVI Lyα 6.966 | −13.6 < EW < +15.8 eV | −20.1 eV (at −5000 km/s) | −25.8 eV | −20.2 eV |
+
+Conclusions:
+- **No Fe XXV or Fe XXVI absorption** in pn Persistent + Shallow, under every background choice.
+- Conservative 90% limits: **|EW(Fe XXV abs)| < 23 eV, |EW(Fe XXVI abs)| < 26 eV** (worst case over backgrounds and velocities); nominal ≈ 14 eV at rest.
+- Fe Kα emission: a weak, background-dependent hint at 6.4 keV (p_whole 0.28). Not a detection.
+- **Lessons for any pn line fit:**
+  - per-interval continuum;
+  - instrumental-line nuisance terms (or a background from the source columns);
+  - check every result with `--bkg eclipse` and `--bkg pooled`.
+- Version 1's frozen-shape scan and its 7.8 keV "feature" are superseded.
 
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K: no Fe XXV/XXVI absorption, 7.8 keV edge feature not credible (redo pn scan with per-interval free shape). Next: targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). Next: add continuum-shape freedom (Γ, kT) to the RGS simulations; targeted windows at the §1 lines (±velocity); scale the RGS simulations to 10⁴ before quoting anything above ~2.5σ; compare with the NICER Fe XXVI detection (arXiv:2401.09664).
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
