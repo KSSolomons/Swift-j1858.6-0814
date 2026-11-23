@@ -167,9 +167,30 @@ Caveats and open points:
 - XSPEC `zxipcf` segfaults if a fit steps outside its table (log ξ ≥ 6 or N_H ≤ 0.05×10²²). The script now caps log ξ ≤ 5 and N_H ≥ 0.06; zero crashes in the final run.
 - An early SPEX run left `hot` T free (fixed). Its numbers are superseded.
 
+## B5 (RGS): dip intervals with the pn continuum and pn absorber frozen (2026-11-23)
+`scripts/spex_cli/rgs_absorber_fit.py`: the RGS Persistent setup (RGS1+2 o1, multi-sector, smoothed background, A3 masks, 7–28 Å, obin, C-stat, 1 thread). Frozen: pn continuum shape, bb/pow ratio, and the pn absorber of the named SPEX run (covering fractions, xabs). Free: overall scale, RGS2/RGS1, local N_H. Output `rgs/spex/<interval>/absorber/pn<tag>/`.
+
+RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 1 410, HighFlux 1 290, LowFlux ~100 (background-dominated; not fitted).
+
+| RGS interval | pn absorber frozen | C | expected | N_H,loc RGS | N_H,loc pn | scale RGS (pn) |
+|---|---|---|---|---|---|---|
+| Shallow | M0, free norm | 645.0 | 610.9 ± 35.4 (+1.0σ) | 8.8 ± 0.8 ×10²⁰ | 6.6 ± 0.2 ×10²⁰ | 1.022 ± 0.023 (1.038) |
+| HighFlux | M1 (f = 0.56) | 564.6 | 557.0 ± 31.8 (+0.2σ) | 1.71 (+0.42/−0.35) ×10²² | 1.64 ×10²² | 1.03 ± 0.07 (1.00) |
+| Dipping | M2 (f = 0.67, xabs) | 495.3 | 542.4 ± 33.8 (−1.4σ) | 4.9 (+2.2/−1.1) ×10²² | 6.5 ×10²² | 0.94 ± 0.06 (1.00) |
+
+- The pn dip absorbers describe the RGS dip spectra with no further changes. Local N_H agrees with pn in HighFlux and Dipping (≤1.5σ), and the scale stays within 6% of the pn value.
+- Shallow: RGS prefers a slightly higher column than pn (8.8 vs 6.6 ×10²⁰, ~2.7σ). Persistent showed the same direction (6.5 vs 5.9). This is the pn/RGS N_H point flagged under "Adopted strategy". Small, but if it persists, use a joint pn+RGS fit with N_H tied, or free the O abundance.
+- **For the line search:** Shallow is a persistent-type state (B5 pn) with twice Persistent's RGS counts. Persistent + Shallow together give ~13 800 net RGS counts, about 3× Persistent alone. Combine them (joint fit, own scale each) in Phase C.
+
+## Broad-band residual check: RGS Persistent, pn continuum frozen (2026-11-23)
+`rgs/spex/pnfrozen_nhfree/resid/` (refit reproduces C = 586.59; `plot adum` dump; `broadband_ratio.png`). Data/model in 2 Å bands, sliver bins (< 0.015 Å) dropped, dead-CCD bands (RGS1 11–13 Å, RGS2 21–23 Å) excluded:
+- mean ratio 0.994; linear slope −0.033 ± 0.042 per 10 Å (−0.8σ); over 7–24 Å −0.082 ± 0.046 (−1.8σ).
+- χ² about the mean: RGS1 7.5/9; RGS2 21.8/9, driven by 25–27 Å (ratio 1.95 ± 0.32, +3.0σ; RGS1 there +1.2σ) and 15–17 Å (−2.2σ).
+- **No broad soft-band trend:** no smooth correction is needed. The RGS2 excess at > 25 Å lies past the O K edge, where the source is weak and the smoothed background dominates. Watch it (O abundance / background) but do not model it now.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
-- Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- RGS dip spectra with the pn continuum + absorber frozen, local N_H free.
+- Phase C setup: joint Persistent + Shallow RGS (separate scales), sliver-bin removal at mask edges.
+- pn/RGS N_H offset (Shallow 2.7σ): joint pn+RGS fit with N_H tied, or free O abundance.
 - Alternative continuum `dbb + comt` (ΔC comparison).
