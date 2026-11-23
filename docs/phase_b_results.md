@@ -49,8 +49,30 @@ Residuals (`rgs/spex/Persistent/check/b1_rgs_persistent_resid.png`):
 - Extreme points (−26 to −50σ) are artefacts: thin bins at mask edges with **zero source counts** (data = −background), whose plotted error is only the background-smoothing error. The C-statistic treats them correctly. Phase C must drop sliver bins next to masked ranges.
 - Two moderate deficits in clean channels: RGS1 10.2 Å (−4.8σ, near Ne X Lyβ 10.24 Å) and RGS2 16.76 Å (−5.1σ, near Fe XVII 16.78 Å). The errors here come from observed counts, which exaggerates low-count deficits, and these come out of ~560 bins. **Watch list for Phase C, not detections.**
 
+## Adopted strategy: continuum from pn, frozen in RGS (suggested to Kyle, tested 2026-11-23)
+
+Fit the continuum with pn, then freeze its emission shape in the RGS fits (absorber N_H free, see below) and use RGS only for the detailed narrow-band work (lines, absorbers). Tested on Persistent (`rgs/spex/pnfrozen_{nhfrozen,nhfree}/`): pn N_H(local), bb kT, Γ **and the bb/pow norm ratio** fixed to the pn values; one overall scale (pow norm, bb tied to it) and the RGS2/RGS1 factor free.
+
+| RGS Persistent fit | C | Expected | Free parameters |
+|---|---|---|---|
+| pn continuum frozen, one scale | **586.9** | 590.0 ± 34.8 | scale, RGS2/RGS1 |
+| same + N_H(local) free | 586.6 | 590.3 ± 34.8 | + N_H → 6.5×10²⁰ (pn: 5.9×10²⁰) |
+| all free (degenerate) | 573.0 | 588.6 ± 35.0 | 6 |
+
+- RGS/pn scale = **1.02**, RGS2/RGS1 = 0.985. The pn continuum describes RGS within the expected C range.
+- **Decision (2026-11-23): N_H(local) is FREE in the RGS fits.** It is not statistically required in Persistent (ΔC = 0.3), but:
+  (1) RGS resolves the O K / Fe L / Ne K edges, while pn timing mode does not, and pn's N_H is partly degenerate with the bb/pow shape;
+  (2) the absorber must be free in the dips anyway, so all intervals use the same setup;
+  (3) it stops small edge mismatches from leaving line-like residuals near 17–18 and 23 Å.
+  Check per interval that RGS N_H is consistent with pn's (Persistent: 6.5 vs 5.9 ± 1.6 ×10²⁰ cm⁻²). If not, fit pn+RGS jointly with N_H tied. Later, for the detailed RGS work, free the O/Fe/Ne abundances of the absorber.
+- All-free vs frozen: ΔC = 14 for 4 parameters (p ≈ 0.007), a hint of a small soft-band shape difference between pn and RGS. Check the frozen-continuum residuals for a broad trend; if present, allow a smooth correction rather than letting it leak into line fits.
+- **Consequences for the plan:**
+  - B4 (joint pn+RGS) reduces to this: pn continuum + one pn/RGS constant.
+  - Phase C scans RGS with the continuum frozen to pn (plus scale), as the plan already intended.
+  - The C4 simulations must draw the pn continuum parameters from the pn fit covariance, so their uncertainty is propagated rather than ignored.
+
 ## Still to do in B1–B3
 - 1σ errors (`error dchi 1`) for the results table (Caruso quotes 1σ).
-- B4: joint pn + RGS Persistent fit with a free pn/RGS cross-normalisation (the RGS-vs-pn soft normalisation differs by ~6–35%).
+- Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
 - XSPEC cross-check of the pn Persistent fit (B3: parameters agree within errors).
 - Alternative continuum `dbb + comt` (ΔC comparison); other intervals; joint pn+RGS (B4); dips (B5).
