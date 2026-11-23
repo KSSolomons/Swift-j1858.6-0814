@@ -266,9 +266,24 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 - **Global p = 0.10 (1.3σ)**; noise-only maximum over the same trials: median 0.65, 90% 3.81, 99% 8.11.
 - **No Fe XVII absorber.** Fitted independently at rest, the lines give 15.01: −29 mÅ (ΔC 3.6); 15.26: −5 (0.1); 16.78: **+45 mÅ emission** (ΔC 4.4); 17.05: −64 mÅ (4.7). The 17.05 Å dip is far too strong for any physical ratio to 15.01 (thin: 15× weaker; saturated: ≤1.1×). In the joint spectrum 16.78 Å is in emission: the RGS2-Persistent deficit is outweighed by the RGS1-Shallow excess. The "pattern" is uncorrelated fluctuations. The quotable result is the limit EW(3C) > −48 mÅ (thin) / > −20 mÅ (saturated), 90%.
 
+## pn Fe K search (2026-11-23)
+`scripts/xspec_cli/pn_fek_scan.py`. pn Persistent + Shallow (data groups 1, 2), 0.7–8 keV, W-stat. Continua frozen at the XSPEC fits (Shallow: its own N_H and scale, Persistent shape). Gaussian shared, norm may be negative. Per-bin S, B, exposures and folded model/templates exported from XSPEC; scan and simulations in numpy with W-stat (background profiled per bin). **Validated: baseline W 165.760 = XSPEC; line norms and ΔW identical to XSPEC fits at 6.70, 6.97 and 6.40 keV.** Grid 5.5–8.0 keV in 0.05 keV steps, σ = 0 and 0.1 keV. 2000 simulations resample source and background and refit each group's level.
+
+- **Targeted Fe XXV Heα + Fe XXVI Lyα absorption** (common velocity −5000…+1000 km/s, two free norms): ΔW 1.37, p = 0.60. **No Fe XXV/XXVI absorption** in Persistent + Shallow.
+- Emission: best ΔW 3.2 (6.45 keV), p_whole ≈ 0.7. No Fe Kα needed.
+- **Absorption at 7.80 keV: ΔW 13.6 (σ = 0) / 14.1 (σ = 0.1 keV), whole-search p = 0.0045 / 0.0035 (2.6–2.7σ). Not a candidate:**
+  - it is the last two Shallow bins (7.61–7.91 keV, residuals −2.6σ, −2.9σ) at the band edge; the scan keeps ΔW ≈ 10 for a "line" at 8.00 keV, beyond the data;
+  - absent in Persistent (ΔW 0.2); Shallow alone 17.2;
+  - no partner lines (Fe XXV/XXVI at rest or at the matching velocity, ~7.5 keV);
+  - **it is mostly Shallow's continuum shape.** Freeing Shallow's Γ, kT and N_H over 0.7–10 keV improves the baseline by ΔW 28.8 (Γ 1.551 → 1.643), and the line drops to ΔW 8.9 (local ~3σ, before trials). Over 0.7–8 keV with free shape: 14.2;
+  - above 8 keV Shallow's residuals stay negative (8.30 keV −3.2σ, 8.46 −3.0σ, 9.14 −2.8σ), a broad deficit that a narrow line cannot make; it lies between the instrumental Ni Kα 7.47 / Cu Kα 8.04 / Zn Kα 8.64 keV background lines;
+  - background checks: Shallow's own background (0.41 ×10⁻³ c/s/column, 7.6–8.0 keV) matches the eclipse source-column background (0.39 ± 0.07); Persistent's is lower (0.28). Using the summed Persistent+Shallow background, Shallow keeps ΔW 15.4. So it is not a Shallow background fluctuation, as first suspected.
+- **Method lesson:** for pn line scans each interval needs its own fitted continuum shape. "Shallow = Persistent × 1.04" was adequate for the dip modelling (0.7–8 keV) but leaves a high-energy slope difference that a scan reads as an edge "line". Redo the pn scan with per-interval free shape (linearised continuum freedom in data and simulations) before quoting pn limits.
+- Bug caught: after `AllData -= n`, PyXspec resets the Gaussian norm's lower limit to 0 (negative values blocked); re-set the range after any data change.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none). Next: targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K: no Fe XXV/XXVI absorption, 7.8 keV edge feature not credible (redo pn scan with per-interval free shape). Next: targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
