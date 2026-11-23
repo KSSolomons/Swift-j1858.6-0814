@@ -44,6 +44,7 @@ class WorkflowConfig:
     best_fit_params_file: Path | None = None
     binning_strategy: str = "optimal"
     min_counts_threshold: int = 20
+    galactic_nh: float = 1.83e-3  # SPEX units 1e24 cm^-2; HI4PI (HEASARC nH tool, 0.1 deg) = 1.83e21 cm^-2
     pn_energy_min: float = 0.6  # keV
     pn_energy_max: float = 8.0  # keV
     rgs_lam_min: float = 5.0    # Angstroms
@@ -317,10 +318,10 @@ def render_fit_script(cfg: WorkflowConfig, paths: WorkflowPaths, fit_model: bool
     lines += [
         "",
         "# Set initial model parameters",
-        "# Hot 1 (ISM): nh frozen to 2e-3",
+        f"# Hot 1 (Galactic ISM): nh frozen to {cfg.galactic_nh:.3e} (x1e24 cm^-2, HI4PI)",
         f"par 1 {idx_hot1} t v {_fmt_val(hot.get('t', 1E-6))}",
         f"par 1 {idx_hot1} t stat {hot.get('t_status', 'frozen')}",
-        f"par 1 {idx_hot1} nh v 2.0e-3",
+        f"par 1 {idx_hot1} nh v {_fmt_val(cfg.galactic_nh)}",
         f"par 1 {idx_hot1} nh stat frozen",
         "",
         "# Hot 2 (Intrinsic): nh thawn unless the params file says otherwise",

@@ -8,7 +8,7 @@
 >   Found that the existing pn spectra are inconsistent or partly broken (background regions differ, a corrupted region keyword in the Feb files, biased flux split), so **all pn spectra need re-extraction** before Phase B.
 > - **Not started:** Phases B–D. The old blind-search CSVs in `products/` are *not* results (see §0, and phase_a_results A2: the April pn searches used the corrupted spectra).
 > - **Re-extraction done 2026-11-23** (SAS 22.1.0 installed; all checks pass; see phase_a_results "Re-extraction done").
-> - **Next:** regenerate the SPEX files from the new spectra; process the 2019 ODFs (A6); then B1–B3, the Persistent continuum in SPEX following Caruso et al.
+> - **Phase B started 2026-11-23:** pn Persistent continuum passes the C-stat criterion (C = 68.6 vs 78.0 ± 12.5); see `docs/phase_b_results.md`. **Next:** RGS Persistent (smoothed background + masks into SPEX), XSPEC cross-check, other intervals.
 > - **Open decisions (§8):** search engine split, pn-first or RGS-first, pn background, RGS order 2.
 
 **Data:** XMM-Newton 0865600201, 2020-03-26/27, ~85 ks. EPIC-pn timing mode + RGS1/2.
@@ -101,7 +101,7 @@ Scanning several intervals and several line widths raises these numbers further.
 - **B0. Setup checklist (from the SPEX-conversion review, 2026-11-23). Do these before the first B1 fit:**
   - **pn fit band 0.7–8 keV** (Dipping_LowFlux from ~1 keV). SPEX treats the subtracted background as exactly known; the pn background is scaled ×7 (3 → 21 columns), so its noise matters where background is ≳10% of source (>8 keV: Cu/Zn lines, ~25%; <1 keV in deep dips, ~25%). 0.7–8 keV keeps Fe XXV/XXVI.
   - **RGS fit band 7–28 Å.** **RGS background:** use the *local* background **smoothed in wavelength**: `rgs{i}_bkgsm_o{n}_<interval>.fits` from `scripts/smooth_rgs_bkg.py` (noise-free; normalisation validated above 30 Å; tested free of narrow structure once the hot-pixel spikes in `rgs/bkg_spikes.json` are masked). **Apply the A3 masks**, which include these spikes. The rgsproc model background was tested and over-predicts by 10–20% above 20 Å, so it serves only as a systematic check, alongside raw local + W-stat (phase_a_results, "RGS model-background test"). The local background has scale ~1.3 and is 20–70% of counts above 15 Å in Persistent, so it is too noisy to treat as known (phase_a_results, "Review"). In the dips RGS is background-dominated above ~10–15 Å.
-  - **RGS1/RGS2 cross-calibration:** `spex_cli/workflow.py` copies the model to sector 2 and couples absorber and continuum shapes, but leaves *both* bb and pow normalisations free per sector, which lets the bb/pow ratio differ between RGS1 and RGS2. Replace with one cross-normalisation: couple all norms, plus a single free scale factor.
+  - ~~RGS1/RGS2 cross-calibration~~: checked, already correct. `workflow.py` couples all norms and shapes and frees one instrument normalisation (`par -2 1 norm stat thawn`).
   - **Line components in multi-sector mode** must be added to and coupled in sector 2 too (known bug, §6).
   - Later (Phase C): add RGS order 2 to the SPEX files (`port_to_spex.py rgs --orders 1,2`), and make the null simulations resample the background as well as the source.
 - **B1.** Start from the Caruso model and implement it identically in SPEX (primary) and XSPEC (cross-check):

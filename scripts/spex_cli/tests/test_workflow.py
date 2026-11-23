@@ -78,7 +78,7 @@ class SpexCliWorkflowTests(unittest.TestCase):
 
         # Should contain fallback default values
         self.assertIn("par 1 1 t v 1.0000e-06", script)
-        self.assertIn("par 1 1 nh v 2.0e-3", script)
+        self.assertIn("par 1 1 nh v 1.8300e-03", script)  # HI4PI Galactic NH default
         self.assertIn("par 1 2 nh v 1.0000e-03", script)
         self.assertIn("par 1 2 nh stat thawn", script)
         self.assertIn("par 1 3 t v 0.5", script)
