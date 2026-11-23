@@ -87,7 +87,8 @@ def batch(interval, ab, lam_min, lam_max, free_nh=True):
     L += ["fit stat cstat", "fit", "fit", "calc", "par show free", f"error 1 {i_pow} norm"]
     if free_nh:
         L += [f"error 1 {i_loc} nh"]
-    L += ["quit"]
+    # data/model dump for plots (columns: lambda, dlam+, dlam-, data, err+, err-, model, ...; one block per RGS)
+    L += ["plot dev null", "plot type data", "plot ux a", "plot adum rgs_data overwrite", "quit"]
     return "\n".join(L) + "\n", i_loc, i_pow
 
 

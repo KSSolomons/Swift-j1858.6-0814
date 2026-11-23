@@ -1,0 +1,191 @@
+#!/usr/bin/env python
+"""Build a single self-contained HTML progress page (Phases A-B) with every figure embedded.
+
+Output: products/0865600201/phase_b/progress_report.html (also published as a private claude.ai artifact).
+Re-run after regenerating figures (scripts/plots/make_phase_b_figures.py).
+"""
+from __future__ import annotations
+
+import base64
+import html
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+P = REPO / "products" / "0865600201"
+OUT = P / "phase_b" / "progress_report.html"
+
+
+def img(rel, alt, caption):
+    data = base64.b64encode((P / rel).read_bytes()).decode()
+    return f"""<figure>
+  <div class="plate"><img src="data:image/png;base64,{data}" alt="{html.escape(alt)}" loading="lazy"></div>
+  <figcaption>{caption}<span class="path">products/0865600201/{html.escape(rel)}</span></figcaption>
+</figure>"""
+
+
+CSS = """
+:root {
+  /* Layout: one reading column (~72ch) with full-column figure plates; summary first, then the analysis in order. */
+  --bg: #f6f7f9; --surface: #ffffff; --plate: #ffffff; --ink: #14171c; --ink-2: #4a5160; --ink-3: #737a88;
+  --rule: #dfe2e8; --accent: #2a5bd7; --accent-soft: #e7edfb; --good: #1d7a4e; --warn: #a35b00;
+  --f-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111318; --surface: #191c22; --plate: #f3f4f6; --ink: #e8eaee; --ink-2: #b4bac6; --ink-3: #8a91a0;
+  --rule: #2b303a; --accent: #7fa2ff; --accent-soft: #1f2a44; --good: #5fcf98; --warn: #f0a640; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #191c22; --plate: #f3f4f6; --ink: #e8eaee; --ink-2: #b4bac6; --ink-3: #8a91a0;
+  --rule: #2b303a; --accent: #7fa2ff; --accent-soft: #1f2a44; --good: #5fcf98; --warn: #f0a640; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 48px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 600 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(28px, 5vw, 40px)/1.1 var(--f-head); margin: 0; text-wrap: balance; }
+h2 { font: 600 24px/1.2 var(--f-head); margin: 0; text-wrap: balance; }
+h3 { font: 600 17px/1.3 var(--f-head); margin: 0; }
+p { margin: 0; max-width: 72ch; color: var(--ink-2); }
+.meta { font: 13px/1.5 var(--f-mono); color: var(--ink-3); }
+section { display: grid; gap: 20px; }
+section > header { gap: 6px; border-top: 1px solid var(--rule); padding-top: 20px; }
+.findings { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px;
+  display: grid; gap: 6px; align-content: start; }
+.finding b { font: 600 15px/1.35 var(--f-head); color: var(--ink); }
+.finding span { font-size: 14px; color: var(--ink-2); }
+figure { margin: 0; display: grid; gap: 10px; }
+.plate { background: var(--plate); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; }
+.plate img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 14px; color: var(--ink-2); max-width: 80ch; display: grid; gap: 4px; }
+.path { font: 12px/1.4 var(--f-mono); color: var(--ink-3); overflow-wrap: anywhere; }
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font: 600 12px/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--f-mono); font-size: 13px; }
+.ok { color: var(--good); font-weight: 600; }
+.bad { color: var(--warn); font-weight: 600; }
+.note { background: var(--accent-soft); border-radius: 8px; padding: 14px 16px; font-size: 14px; color: var(--ink); max-width: 80ch; }
+ul { margin: 0; padding-left: 20px; color: var(--ink-2); max-width: 76ch; display: grid; gap: 6px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 16px; font: 13px var(--f-mono); }
+nav a { color: var(--accent); text-decoration: none; }
+nav a:hover, nav a:focus-visible { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+"""
+
+
+def build():
+    s = []
+    s.append("""<title>Swift J1858 Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>""" + CSS + "</style>")
+    s.append("""<div class="wrap">
+<header>
+  <div class="eyebrow">XMM-Newton ObsID 0865600201 · EPIC-pn timing + RGS</div>
+  <h1>Swift J1858.6−0814: data checks, continuum and dips</h1>
+  <p>Where the line-search project stands after Phases A and B: what the data look like, how the continuum and the dips were modelled, and which problems were found and fixed on the way.</p>
+  <div class="meta">Status 2026-11-23 · branch cleanup/workspace-tidy · latest commit 8cfeb43 · full numbers in docs/phase_a_results.md and docs/phase_b_results.md</div>
+  <nav aria-label="Sections"><a href="#findings">Key findings</a><a href="#timeline">Light curve</a><a href="#phase-a">Data checks</a><a href="#continuum">Continuum</a><a href="#dips">Dips (pn)</a><a href="#rgs">Dips (RGS)</a><a href="#statistic">Fit statistic</a><a href="#next">Next</a></nav>
+</header>""")
+
+    s.append("""<section id="findings"><header><h2>Key findings so far</h2></header>
+<div class="findings">
+  <div class="finding"><b>Dips are absorption, not the source changing</b><span>With the Persistent continuum frozen, patchy neutral absorption brings every dip interval to within 1–3σ of a good fit. Full-covering absorption fails by tens to hundreds of σ.</span></div>
+  <div class="finding"><b>Absorption deepens smoothly into the dips</b><span>N<sub>H</sub> goes from 1.7 to ~9 ×10<sup>22</sup> cm<sup>−2</sup> and the covering fraction from 0.6 to 0.9, going from high-flux to low-flux dip slices.</span></div>
+  <div class="finding"><b>The ionised absorber is not robust</b><span>It is needed only in the mixed Dipping average (log ξ ≈ 1.2–1.45). In the low-flux slice it is neutral; in the high-flux slice it is absent.</span></div>
+  <div class="finding"><b>“Shallow” is the persistent state, 4% brighter</b><span>Same column as Persistent, no extra absorption, and twice Persistent's RGS counts. Combining the two triples the RGS data for the line search.</span></div>
+  <div class="finding"><b>pn continuum carries over to RGS</b><span>Freezing the pn continuum (and the pn dip absorbers) fits all RGS intervals, with no broad soft-band trend (slope −0.03 ± 0.04 per 10 Å).</span></div>
+  <div class="finding"><b>SPEX C-stat was inflated for pn</b><span>The timing-mode background is scaled up 7.08×, and C-stat ignores its noise. W-stat agrees between SPEX and XSPEC. pn now uses W-stat.</span></div>
+</div></section>""")
+
+    s.append("""<section id="timeline"><header><div class="eyebrow">Phase A · A7</div><h2>Light curve and interval definitions</h2>
+<p>One 83 ks observation covering just over one orbit. Dipping fills orbital phase ~0.55–0.93; the eclipse (~4.1 ks totality) is at phase 1.0. Persistent is the cleanest non-dipping stretch; Shallow is everything else outside dips and the eclipse.</p></header>""")
+    s.append(img("phase_a/a7/a7_lightcurve.png", "pn light curve with intervals, hardness ratio and burst search",
+                 "pn 0.5–10 keV light curve in 50 s bins (top), hardness ratio (middle) and the burst search (bottom; nothing crosses the dashed threshold, so no bursts). Shaded: Persistent (green), Shallow (orange), Dipping (red), predicted eclipse (grey). Dips are strongly harder, as expected for absorption."))
+    s.append(img("phase_a/a7/a7_eclipse_zoom_cycle12.png", "eclipse zoom", "Eclipse close-up used to measure totality (~4062 s) and to trim ±50 s of the transitions out of Shallow."))
+    s.append("""<div class="tbl"><table><thead><tr><th>Interval</th><th>pn counts</th><th>pn rate (c/s)</th><th>RGS1+2 net counts, 7–28 Å</th></tr></thead><tbody>
+<tr><td>Persistent</td><td class="num">128 658</td><td class="num">8.30</td><td class="num">4 550</td></tr>
+<tr><td>Shallow</td><td class="num">281 837</td><td class="num">8.55</td><td class="num">9 280</td></tr>
+<tr><td>Dipping (all)</td><td class="num">97 509</td><td class="num">3.44</td><td class="num">1 410</td></tr>
+<tr><td>Dip, high flux</td><td class="num">48 719</td><td class="num">6.32</td><td class="num">1 290</td></tr>
+<tr><td>Dip, low flux</td><td class="num">48 223</td><td class="num">2.36</td><td class="num">~100</td></tr>
+<tr><td>Eclipse</td><td class="num">1 451</td><td class="num">0.39</td><td class="num">~20</td></tr>
+</tbody></table></div></section>""")
+
+    s.append("""<section id="phase-a"><header><div class="eyebrow">Phase A · A2, A3</div><h2>Data checks: backgrounds and RGS coverage</h2>
+<p>The spectra were re-extracted with a time-matched background and consistent GTIs. These plots justify the background choices used in every fit below.</p></header>""")
+    s.append(img("phase_a/a2/a2_background.png", "pn background check", "pn timing mode: the background columns (RAWX 3–8) compared with the eclipse (left), and the true background as a fraction of the source (right). It is a few percent of the source except below 1 keV and above 8 keV, and far larger in dips. Source leakage into RAWX 3–5 is under 1% below 3 keV."))
+    s.append(img("phase_a/a3/a3_rgs_coverage.png", "RGS coverage and masks", "RGS channel masks: dead CCDs (RGS1 ~10.5–13.8 Å, RGS2 ~20–24 Å), gaps, hot-pixel spikes and ISM edges. Masked ranges are removed before binning in every RGS fit."))
+    s.append(img("rgs/bkgmodel_test/rgs_model_vs_local_bkg.png", "RGS model vs local background", "Test of the rgsproc model background against the local background. The model background over-predicts by 10–20% above 20 Å, so the local background is used."))
+    s.append(img("rgs/bkg_smooth_check.png", "RGS smoothed background", "The local RGS background smoothed per CCD segment (σ = 0.3 Å), with hot-pixel spikes masked. Residuals (bottom) stay within ±3σ with no structure, so smoothing removes noise without moving features."))
+    s.append("</section>")
+
+    s.append("""<section id="continuum"><header><div class="eyebrow">Phase B · B1, B3</div><h2>Persistent continuum</h2>
+<p>Galactic N<sub>H</sub> fixed at the HI4PI value; local absorber × (blackbody + power law), 0.7–8 keV. The blackbody is required. SPEX and XSPEC agree on the shape.</p></header>""")
+    s.append("""<div class="tbl"><table><thead><tr><th>pn Persistent</th><th>SPEX</th><th>XSPEC</th></tr></thead><tbody>
+<tr><td>Fit statistic (expected)</td><td class="num">W 55.3 / C 68.6 (78 ± 12)</td><td class="num">W 71.6 (77 ± 12)</td></tr>
+<tr><td>Local N<sub>H</sub> (10<sup>20</sup> cm<sup>−2</sup>)</td><td class="num">5.9 ± 1.6</td><td class="num">10.7 ± 2.4</td></tr>
+<tr><td>Blackbody kT (keV)</td><td class="num">0.649</td><td class="num">0.643 (0.628–0.661)</td></tr>
+<tr><td>Power-law Γ</td><td class="num">1.524</td><td class="num">1.551 (1.505–1.594)</td></tr>
+<tr><td>Without the blackbody</td><td class="num">C 148.9</td><td class="num">W 228.2</td></tr>
+</tbody></table></div>""")
+    s.append(img("pn/spex/Persistent/check/b1_pn_persistent_resid.png", "pn Persistent residuals", "pn Persistent fit residuals (SPEX). No structure; an Fe K Gaussian improves C by only 3.7, so it is not required."))
+    s.append(img("rgs/spex/Persistent/check/b1_rgs_persistent_resid.png", "RGS Persistent residuals", "RGS Persistent residuals. The extreme points are thin bins at mask edges with no source counts (to be dropped in Phase C). Two moderate deficits at 10.2 Å (RGS1) and 16.76 Å (RGS2) are on the watch list, not detections."))
+    s.append(img("rgs/spex/pnfrozen_nhfree/resid/broadband_ratio.png", "RGS broad-band ratio", "RGS Persistent with the pn continuum frozen: data/model in 2 Å bands. No broad trend (slope −0.03 ± 0.04 per 10 Å). The RGS2 point at 25–27 Å (+3σ) lies past the O K edge where background dominates."))
+    s.append("</section>")
+
+    s.append("""<section id="dips"><header><div class="eyebrow">Phase B · B5 (pn)</div><h2>Dips: absorber models with the source frozen</h2>
+<p>The continuum (shape and normalisation) is frozen to Persistent and only absorbers vary. M0: one neutral absorber covering everything. M1: neutral, partial covering. M2: M1 plus a partially covering ionised layer. XSPEC fits use 4–48 starting points per model.</p></header>""")
+    s.append(img("phase_b/figures/pn_unfolded_models.png", "unfolded best-fit models", "Best-fit models in E·F<sub>E</sub>: the same intrinsic source (dotted) seen through progressively thicker and patchier absorption. The narrow features in the Dipping curve come from the ionised layer, which is needed only for that mixed interval."))
+    s.append(img("phase_b/figures/pn_spectra_intervals.png", "pn spectra by interval", "pn spectra of every interval with its best model, and the residuals (bottom). Persistent and Shallow overlap almost exactly; the dips lose the soft X-rays first."))
+    s.append(img("phase_b/figures/pn_dipping_ladder.png", "Dipping absorber ladder", "Why partial covering and a second layer are needed. Full covering (M0) removes all soft flux and misses by up to 25σ. Partial covering (M1) leaves a soft floor but a ±5σ wave remains. M2 matches. Dashed: the unabsorbed Persistent spectrum."))
+    s.append("""<div class="tbl"><table><thead><tr><th>Interval (XSPEC W)</th><th>M0</th><th>M1</th><th>M2</th><th>Expected</th><th>Absorber of the best model</th></tr></thead><tbody>
+<tr><td>Dip, high flux</td><td class="num">520</td><td class="num ok">112 (+3.3σ)</td><td class="num">107</td><td class="num">72 ± 12</td><td>N<sub>H</sub> 1.7×10<sup>22</sup>, 61% covered</td></tr>
+<tr><td>Dipping (all)</td><td class="num">3246</td><td class="num">390</td><td class="num ok">106 (+2.4σ)</td><td class="num">77 ± 12</td><td>N<sub>H</sub> 8.2×10<sup>22</sup> at 62% + ionised 2.0×10<sup>22</sup>, log ξ 1.25</td></tr>
+<tr><td>Dip, low flux</td><td class="num">528</td><td class="num">209</td><td class="num ok">82 (+1.3σ)</td><td class="num">67 ± 12</td><td>N<sub>H</sub> 8.8×10<sup>22</sup> at 72% + 1.1×10<sup>22</sup> at 91%, log ξ &lt; −1.3 (neutral)</td></tr>
+<tr><td>Shallow, norm free</td><td class="num ok">94 (+1.0σ)</td><td class="num">91</td><td class="num">87</td><td class="num">81 ± 13</td><td>Persistent column; source 3.9% brighter</td></tr>
+</tbody></table></div>""")
+    s.append(img("phase_b/figures/pn_residuals_best.png", "residuals of best models", "Residuals of each interval's best model, with W and its expected value. No narrow features stand out; the remaining excess in the dips is spread across the band, consistent with averaging over different dip depths."))
+    s.append("</section>")
+
+    s.append("""<section id="rgs"><header><div class="eyebrow">Phase B · B5 (RGS)</div><h2>RGS with the pn models frozen</h2>
+<p>The pn continuum and the pn dip absorber are frozen; only the overall scale, RGS2/RGS1 and the local N<sub>H</sub> are free. All intervals are acceptable, and N<sub>H</sub> agrees with pn within 1.5σ except Shallow (2.7σ higher in RGS).</p></header>""")
+    s.append(img("phase_b/figures/rgs_intervals.png", "RGS spectra with pn-derived models", "RGS1 (colour) and RGS2 (grey) with the pn-derived models, binned to 0.25 Å for display only. The breaks are the dead CCDs. Shallow has the most RGS counts and is the best place to look for narrow lines."))
+    s.append("""<div class="tbl"><table><thead><tr><th>RGS interval</th><th>C</th><th>Expected</th><th>Local N<sub>H</sub> RGS</th><th>Local N<sub>H</sub> pn</th><th>Scale RGS (pn)</th></tr></thead><tbody>
+<tr><td>Persistent</td><td class="num">586.6</td><td class="num">590 ± 35</td><td class="num">6.5×10<sup>20</sup></td><td class="num">5.9×10<sup>20</sup></td><td class="num">1.02</td></tr>
+<tr><td>Shallow</td><td class="num">645.0</td><td class="num">611 ± 35</td><td class="num bad">8.8 ± 0.8×10<sup>20</sup></td><td class="num">6.6×10<sup>20</sup></td><td class="num">1.022 (1.038)</td></tr>
+<tr><td>Dip, high flux</td><td class="num">564.6</td><td class="num">557 ± 32</td><td class="num">1.71×10<sup>22</sup></td><td class="num">1.64×10<sup>22</sup></td><td class="num">1.03 (1.00)</td></tr>
+<tr><td>Dipping (all)</td><td class="num">495.3</td><td class="num">542 ± 34</td><td class="num">4.9×10<sup>22</sup></td><td class="num">6.5×10<sup>22</sup></td><td class="num">0.94 (1.00)</td></tr>
+</tbody></table></div></section>""")
+
+    s.append("""<section id="statistic"><header><div class="eyebrow">Phase B · method</div><h2>Fit statistic: why pn now uses W-stat</h2>
+<p>SPEX C-stat was 25–100 higher than XSPEC for the same models. Swapping continua between the codes changed nothing; the cause is the statistic.</p></header>
+<div class="tbl"><table><thead><tr><th>Fit</th><th>SPEX C-stat</th><th>SPEX W-stat</th><th>XSPEC W-stat</th></tr></thead><tbody>
+<tr><td>Shallow M0, norm free</td><td class="num">126.9</td><td class="num ok">94.6</td><td class="num">94.2</td></tr>
+<tr><td>Dipping M2</td><td class="num">150.2</td><td class="num ok">108.0</td><td class="num">106.3</td></tr>
+<tr><td>High-flux dip M1</td><td class="num">138.5</td><td class="num ok">108.9</td><td class="num">111.7</td></tr>
+</tbody></table></div>
+<p class="note">The pn background region is 7.08× smaller than the source region, so the subtracted background carries ~50× its own Poisson variance. C-stat ignores it; W-stat includes it. The predicted inflation (18–45) matches what SPEX shows (13–70). Parameters do not change, but C-stat errors and line significances on pn were ~15–20% too optimistic. The SPEX workflow now defaults to W-stat for pn and C-stat for RGS, whose smoothed background is effectively noiseless.</p>
+</section>""")
+
+    s.append("""<section id="next"><header><h2>What is next</h2></header>
+<ul>
+<li>Phase C setup: joint Persistent + Shallow RGS fit (one scale each), about 13 800 net counts, 3× Persistent alone; drop sliver bins at mask edges.</li>
+<li>Resolve the small pn/RGS N<sub>H</sub> offset (Shallow 2.7σ): tie N<sub>H</sub> in a joint pn+RGS fit, or free the O abundance.</li>
+<li>1σ errors for the B1 table; alternative continuum (disc blackbody + Comptonisation) for comparison.</li>
+<li>Line-search simulations (C4) must resample the background and draw the pn continuum from its covariance.</li>
+<li>Later: the 2019 observations (0831791201, 0831791701), already reprocessed, for line recovery checks.</li>
+</ul></section>
+</div>""")
+    OUT.write_text("\n".join(s))
+    print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.2f} MB)")
+
+
+if __name__ == "__main__":
+    build()
