@@ -6,8 +6,8 @@
 OBSID="0865600201"
 INST="rgs"
 INTERVAL="Full"
-EMIN="5.0"
-EMAX="25.0"
+EMIN="5.0"            # keV for pn, Angstrom for rgs
+EMAX="25.0"           # keV for pn, Angstrom for rgs
 ITER="100"
 MIN_COUNTS="1"
 RGS_REGIONS="1" # Which RGS regions to fit: "1" (RGS1 1st order), "1:2" (RGS1), "1:4" (All)
@@ -25,17 +25,23 @@ UseBestFitParams="false"  # Set to "true" to use best-fit parameters
 PARAMS="./scripts/spex_cli/best_fit_params.json" # Path to best-fit parameters file
 
 
-# Construct the command
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+if [ "$INST" = "pn" ]; then
+    RANGE_FLAGS="--pn-energy-min $EMIN --pn-energy-max $EMAX"
+else
+    RANGE_FLAGS="--rgs-lam-min $EMIN --rgs-lam-max $EMAX"
+fi
+
+# Construct the command (xabs is off unless --xabs is passed)
 # Use min_counts binning to avoid optimal binning segfaults
 CMD="python scripts/spex_cli/run_workflow.py \
     --obsid $OBSID \
     --instrument $INST \
     --interval $INTERVAL \
-    --energy-min $EMIN \
-    --energy-max $EMAX \
+    $RANGE_FLAGS \
     --rgs-regions $RGS_REGIONS \
     --fit-iter-cap $ITER \
-    --no-xabs \
     --binning optimal \
     --min-counts $MIN_COUNTS \
     --spex-threads $THREADS \
@@ -60,4 +66,4 @@ if [ "${MULTI_SECTOR,,}" = "true" ]; then
 fi
 
 # Execute
-eval $CMD
+eval $CMD "$@"

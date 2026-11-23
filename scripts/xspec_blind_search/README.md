@@ -1,8 +1,8 @@
 # PyXspec Blind Search (PN + RGS)
 
 Standalone CLI port of the notebook blind line-search workflow for:
-- PN (`pn xspec.ipynb` algorithm)
-- RGS order-1 pair (`rgs xspec.ipynb` algorithm)
+- PN (`notebooks/10_pn_xspec_fit_line_search.ipynb` algorithm)
+- RGS order-1 pair (`notebooks/11_rgs_xspec_fit_line_search.ipynb` algorithm)
 
 The script resolves products from this repository layout, loads a continuum model,
 freezes that continuum, scans a Gaussian line centroid on a fixed wavelength grid,

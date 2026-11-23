@@ -4,7 +4,7 @@ set -euo pipefail
 # Tiny runner for the CLI-only SPEX workflow.
 # Usage: bash scripts/spex_cli/run_examples.sh
 
-ROOT="/media/kyle/kyle_phd/Swift-j1858.6-0814"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 python scripts/spex_cli/run_workflow.py \

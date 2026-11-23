@@ -47,13 +47,17 @@ class SpexCliWorkflowTests(unittest.TestCase):
             cfg = workflow.WorkflowConfig(
                 obsid="0865600201", instrument="pn",
                 best_fit_params_file=tmp_path,
+                include_xabs=True,
             )
             paths, script, _ = workflow.build_workflow(REPO_ROOT, cfg)
 
-            # Should contain the best-fit values
-            self.assertIn("par 1 2 nh v 0.023", script)
-            self.assertIn("par 1 2 xil v -1.07", script)
-            self.assertIn("par 1 2 nh stat thawn", script)
+            # Component order: 1 hot (ISM), 2 hot (intrinsic), 3 xabs, 4 bb, 5 pow
+            self.assertIn("par 1 2 nh v 2.0000e-03", script)
+            self.assertIn("par 1 2 nh stat frozen", script)  # nh_status from file is honoured
+            self.assertIn("par 1 3 nh v 0.023", script)
+            self.assertIn("par 1 3 xil v -1.07", script)
+            self.assertIn("par 1 3 nh stat thawn", script)
+            self.assertIn("par 1 5 gamm v 2.0", script)
 
             # Should NOT contain staged fitting comments
             self.assertNotIn("Stage 0b", script)
@@ -73,8 +77,10 @@ class SpexCliWorkflowTests(unittest.TestCase):
         paths, script, _ = workflow.build_workflow(REPO_ROOT, cfg)
 
         # Should contain fallback default values
-        self.assertIn("par 1 1 t v 8.0000e-04", script)
-        self.assertIn("par 1 2 nh v 3.0000e-03", script)
+        self.assertIn("par 1 1 t v 1.0000e-06", script)
+        self.assertIn("par 1 1 nh v 2.0e-3", script)
+        self.assertIn("par 1 2 nh v 1.0000e-03", script)
+        self.assertIn("par 1 2 nh stat thawn", script)
         self.assertIn("par 1 3 t v 0.5", script)
         self.assertIn("par 1 4 gamm v 1.5", script)
 

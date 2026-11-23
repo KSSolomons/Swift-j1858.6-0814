@@ -1,12 +1,12 @@
 # SPEX Port Helper
 
 This folder contains a lightweight conversion utility that ports OGIP spectra
-(PN / RGS) into SPEX `.spo` / `.res` format using `pyspextools` or `trafo`.
+(PN / RGS) into SPEX `.spo` / `.res` format using SPEX's `trafo` converter.
 
 ## What it does
 
 - Resolves your existing PN/RGS OGIP products using this repo's naming conventions.
-- Converts them to **ungrouped** SPEX `.spo` / `.res` files via `pyspextools` (default) or `trafo`.
+- Converts them to **ungrouped** SPEX `.spo` / `.res` files via `trafo` (the only backend implemented).
 - **Does not apply any grouping** — grouping is deferred to SPEX's native `obin`
   command, which is applied during the fit workflow (see `scripts/spex_cli/`).
 - Writes a JSON manifest with all resolved inputs and outputs.
@@ -88,7 +88,7 @@ A sidecar manifest is always written as:
   1. `products/<obsid>/rgs/time_intervals/<interval>`
   2. `products/<obsid>/rgs/flux_resolved/<interval>`
   3. `products/<obsid>/rgs/<interval>`
-- Conversion requires `pyspextools` in your active environment.
+- Conversion requires `trafo` on your `$PATH` (ships with SPEX; activate the `spex` conda env).
 - Grouping (`obin`) is **not** done here — use the SPEX CLI workflow for that.
 
 ## Tests

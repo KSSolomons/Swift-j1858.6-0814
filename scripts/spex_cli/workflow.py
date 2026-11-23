@@ -323,11 +323,11 @@ def render_fit_script(cfg: WorkflowConfig, paths: WorkflowPaths, fit_model: bool
         f"par 1 {idx_hot1} nh v 2.0e-3",
         f"par 1 {idx_hot1} nh stat frozen",
         "",
-        "# Hot 2 (Intrinsic): nh thawn",
+        "# Hot 2 (Intrinsic): nh thawn unless the params file says otherwise",
         f"par 1 {idx_hot2} t v {_fmt_val(hot.get('t', 1E-6))}",
         f"par 1 {idx_hot2} t stat {hot.get('t_status', 'frozen')}",
         f"par 1 {idx_hot2} nh v {_fmt_val(hot.get('nh', 1E-3))}",
-        f"par 1 {idx_hot2} nh stat thawn",
+        f"par 1 {idx_hot2} nh stat {hot.get('nh_status', 'thawn')}",
         f"par 1 {idx_hot2} nh range 0.0:1.0e10",
         "",
     ]

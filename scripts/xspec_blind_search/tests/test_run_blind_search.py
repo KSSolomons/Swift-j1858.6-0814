@@ -83,10 +83,21 @@ class BlindSearchResolverTests(unittest.TestCase):
         energies = [e for e, _ in grid]
         self.assertTrue(all(energies[i] < energies[i + 1] for i in range(len(energies) - 1)))
 
-    def test_build_rgs_scan_grid_hits_end_point(self):
-        grid = rbs._build_rgs_scan_grid(5.0, 5.3, 0.1)
+    def test_build_rgs_scan_grid_is_log_spaced_and_spans_range(self):
+        # Log-spaced in energy (commit 7337034): step d_lambda is exact at lambda_max,
+        # constant fractional step, and the grid reaches lambda_min to within one step.
+        lam_min, lam_max, dlam = 5.0, 5.3, 0.1
+        grid = rbs._build_rgs_scan_grid(lam_min, lam_max, dlam)
+        energies = [e for e, _ in grid]
         lambdas = [lam for _, lam in grid]
-        self.assertEqual(lambdas, [5.0, 5.1, 5.199999999999999, 5.299999999999999])
+        self.assertAlmostEqual(lambdas[0], lam_max)
+        self.assertTrue(all(energies[i] < energies[i + 1] for i in range(len(energies) - 1)))
+        ratios = [energies[i + 1] / energies[i] for i in range(len(energies) - 1)]
+        for r in ratios:
+            self.assertAlmostEqual(r, ratios[0])
+        self.assertAlmostEqual(lambdas[0] - lambdas[1], dlam, delta=0.01 * dlam)
+        self.assertGreaterEqual(lambdas[-1], lam_min)
+        self.assertLess(lambdas[-1] - lam_min, dlam)
 
 
 if __name__ == "__main__":

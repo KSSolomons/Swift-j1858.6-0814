@@ -9,13 +9,13 @@
     "bb": {
         "t": 0.6363493,
         "norm": 9.1095513E-9,
-        "t_status": "freeze",
-        "norm_status": "freeze"
+        "t_status": "frozen",
+        "norm_status": "frozen"
     },
     "pow": {
         "gamm": 1.490113,
         "norm": 0.9464370,
-        "gamm_status": "freeze",
-        "norm_status": "freeze"
+        "gamm_status": "frozen",
+        "norm_status": "frozen"
     }
 }

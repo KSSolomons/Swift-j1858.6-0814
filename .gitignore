@@ -52,3 +52,14 @@ Thumbs.db
 
 # === SPEX Temporary Files ===
 *.dum
+
+# === Python build/cache ===
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# === Local scratch (not version controlled) ===
+attic/
+
+# === Claude Code personal settings ===
+.claude/settings.local.json

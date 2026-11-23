@@ -1,0 +1,18 @@
+# XSPEC / PyXspec + FTOOLS, plus what the notebooks and xspec_blind_search need.
+#   mamba env create -f environment-heasoft.yml
+#   conda activate henv
+#   ftgetmodeldata zxipcf latest   # HEASoft >= 6.37: fetch data for table models (zxipcf only here; "all" = 22 GB)
+#   (non-interactive shells: export HEADASNOQUERY=1 HEADASPROMPT=/dev/null first)
+name: henv
+channels:
+  - https://heasarc.gsfc.nasa.gov/FTP/software/conda/
+  - conda-forge
+dependencies:
+  - heasoft
+  - numpy
+  - pandas
+  - matplotlib
+  - astropy
+  - pillow
+  - jupyterlab
+  - ipympl          # rgs notebook uses %matplotlib widget

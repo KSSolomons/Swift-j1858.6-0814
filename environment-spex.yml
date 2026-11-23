@@ -1,0 +1,16 @@
+# SPEX + pyspextools, plus what scripts/spex_port and scripts/spex_cli need.
+#   mamba env create -f environment-spex.yml
+#   conda activate spex
+name: spex
+channels:
+  - https://var.sron.nl/spexconda
+  - conda-forge
+dependencies:
+  - python=3.12
+  - spex
+  - pyspextools
+  - numpy
+  - pandas
+  - matplotlib
+  - pexpect         # drives the interactive `trafo` converter
+  - astropy
