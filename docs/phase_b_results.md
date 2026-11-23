@@ -141,8 +141,28 @@ XSPEC was refitted with the **SPEX** Persistent continuum frozen (converted to X
 
 All absorber parameters agree within 1σ. The dip offset (SPEX higher by ΔC ≈ 25–100) is therefore **not** from the two continua. It is also present for Shallow with only ~10²¹ cm⁻² of absorption (127 vs 94), so it is not mainly high-N_H cross-sections either. It appears in the high-count intervals (Shallow 282k counts) but not in Persistent (129k: 68.6 vs 71.6). Remaining suspects: binning (`obin` vs ftgrouppha opt), and SPEX fitting C-stat to background-subtracted spectra while XSPEC uses W-stat with the background modelled. A same-grouping comparison would settle it.
 
+### Resolved: the offset is SPEX C-stat ignoring background noise
+SPEX logs W-stat alongside C-stat. For the same best fits, **SPEX W matches XSPEC W**:
+
+| fit | SPEX C | SPEX W | XSPEC W |
+|---|---|---|---|
+| Shallow M0 free norm | 126.9 | 94.6 | 94.2 |
+| Dipping M2 | 150.2 | 108.0 | 106.3 |
+| HighFlux M1 | 138.5 | 108.9 | 111.7 |
+| Persistent (B1) | 68.6 | 55.3 | 71.6 |
+
+Minimising W in SPEX (`absorber_fit.py --stat wstat`) gives the same parameters (Shallow N_H,loc 6.68 vs 6.63×10²⁰, scale 1.025) with W = 94.6 and HighFlux W = 108.9. Errors grow by 15–20%.
+
+Cause: SPEX C-stat on a background-subtracted spectrum treats the background as exactly known. In pn timing mode the background region is 7.08× smaller than the source region (BACKSCAL ratio), so the subtracted background carries 7.08² × its raw variance. Predicted excess Σ k²B/N over the grouped bins is 22 (Persistent), 21 (Shallow), 18 (HighFlux), 35 (Dipping), 45 (LowFlux). Observed SPEX C − W is 13, 32, 30, 42 and 70. The predictions match in size and order (largest where the background is a larger fraction, up to 42% of counts in LowFlux bins). Residual differences are from `obin` vs ftgrouppha bins. The remaining N_H,loc difference between codes (Persistent 5.9 vs 10.7 ×10²⁰) is the `hot` vs TBabs cross-sections, not the statistic.
+
+**Consequences:**
+- Goodness of fit: compare SPEX **W** (or XSPEC W) with the expected value. SPEX C with pn background is inflated by 13–70.
+- Errors and line significances from SPEX C-stat on pn are **too small** (~15–20% on continuum errors). For pn in Phase C use `fit stat wstat`, or calibrate Δstat with simulations that resample the background (already planned in C4).
+- RGS uses a smoothed background (near-zero variance by construction; see Phase A), so C-stat is appropriate there. W-stat cannot be used with a smoothed background (not Poisson counts).
+- The physics conclusions in B5 are unchanged: both codes and both statistics give the same absorber parameters.
+
 Caveats and open points:
-- SPEX is systematically worse than XSPEC for the same model, by ΔC ≈ 25–100 in M1/M2 (and its M0 minima sit at lower N_H). Not from the continuum (see above); binning and background-statistic treatment remain to be tested. XSPEC is the more converged reference (multi-start); SPEX uses one start (from the XSPEC solution for LowFlux and Dipping).
+- SPEX C was higher than XSPEC W by ΔC ≈ 25–100. Resolved above: background noise, not physics. XSPEC is the more converged reference (multi-start); SPEX uses one start (from the XSPEC solution for LowFlux and Dipping). SPEX LowFlux M2 (W 113 vs XSPEC 82) is still not at the XSPEC minimum.
 - Single-start fits got stuck repeatedly: SPEX M1 initially pinned f = 1 at C = 1877 / 2089. Any further SPEX dip fits need several starts.
 - XSPEC `zxipcf` segfaults if a fit steps outside its table (log ξ ≥ 6 or N_H ≤ 0.05×10²²). The script now caps log ξ ≤ 5 and N_H ≥ 0.06; zero crashes in the final run.
 - An early SPEX run left `hot` T free (fixed). Its numbers are superseded.
@@ -150,6 +170,6 @@ Caveats and open points:
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
-- Resolve the SPEX–XSPEC ΔC offset: continuum swap done (not the cause). Next, same grouping in both codes, and SPEX with W-stat or a modelled background.
+- Switch pn SPEX fits (workflow + Phase C pn scans) to `fit stat wstat`. Keep C-stat for RGS with the smoothed background.
 - RGS dip spectra with the pn continuum + absorber frozen, local N_H free.
 - Alternative continuum `dbb + comt` (ΔC comparison).

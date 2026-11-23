@@ -27,7 +27,7 @@ PERSISTENT = {"gal_nh": 1.83e-3, "loc_nh": 5.9478e-4, "bb_t": 0.64939, "bb_norm"
               "pow_gamm": 1.5242, "pow_norm": 0.98734}
 
 
-def batch(interval, model, emin, emax, start, free_norm):
+def batch(interval, model, emin, emax, start, free_norm, stat="cstat"):
     xabs = model == "M2"
     i_gal, i_loc = 1, 2
     i_xabs = 3 if xabs else None
@@ -60,7 +60,7 @@ def batch(interval, model, emin, emax, start, free_norm):
     if free_norm:
         L += [f"par 1 {i_pow} norm stat thawn",
               f"par 1 {i_bb} norm couple 1 {i_pow} norm factor {PERSISTENT['bb_norm'] / PERSISTENT['pow_norm']:.6e}"]
-    L += ["fit stat cstat", "fit", "fit", "fit", "calc", "par show free", "error dchi 1"]
+    L += [f"fit stat {stat}", "fit", "fit", "fit", "calc", "par show free", "error dchi 1"]
     free = [(i_loc, "nh")] + ([(i_loc, "fcov")] if model in ("M1", "M2") else []) + \
            ([(i_xabs, "nh"), (i_xabs, "xil"), (i_xabs, "fcov")] if xabs else []) + ([(i_pow, "norm")] if free_norm else [])
     L += [f"error 1 {c} {p}" for c, p in free]
@@ -73,6 +73,8 @@ def parse(log_text, free):
     out = {}
     m = re.findall(r"C-statistic\s*:\s*([0-9.]+)", log_text)
     out["C"] = float(m[-1]) if m else None
+    m = re.findall(r"W-statistic\s*:\s*([0-9.]+)", log_text)
+    out["W"] = float(m[-1]) if m else None
     m = re.findall(r"Expected C-stat\s*:\s*([0-9.]+)\s*\+/-\s*([0-9.]+)", log_text)
     out["C_expected"], out["C_expected_rms"] = (float(m[-1][0]), float(m[-1][1])) if m else (None, None)
     for c, p, name in free:
@@ -91,6 +93,8 @@ def main():
     ap.add_argument("--emin", type=float, default=0.7)
     ap.add_argument("--emax", type=float, default=8.0)
     ap.add_argument("--free-norm", action="store_true")
+    ap.add_argument("--stat", default="cstat", choices=["cstat", "wstat"],
+                    help="statistic to minimise; wstat accounts for background noise (pn timing bkg is scaled ~7x)")
     ap.add_argument("--start", default="{}", help="JSON dict of start values (loc_nh, loc_fcov, xabs_nh, xabs_xil, xabs_fcov)")
     args = ap.parse_args()
     start = json.loads(args.start)
@@ -100,10 +104,10 @@ def main():
                OMP_STACKSIZE="128M", PATH=f"{spex90}/bin:" + os.environ.get("PATH", ""))
     results = {}
     for model in args.models.split(","):
-        tag = model + ("_freenorm" if args.free_norm else "")
+        tag = model + ("_freenorm" if args.free_norm else "") + ("_wstat" if args.stat != "cstat" else "")
         d = base / tag            # pn/spex/<interval>/absorber/<tag>: 3 levels below pn/spex/, matching ../../../
         d.mkdir(parents=True, exist_ok=True)
-        text, free = batch(args.interval, model, args.emin, args.emax, start, args.free_norm)
+        text, free = batch(args.interval, model, args.emin, args.emax, start, args.free_norm, args.stat)
         (d / "fit.com").write_text(text)
         logf = d / f"fit_{model}.out"
         if logf.exists():
@@ -122,7 +126,7 @@ def main():
         results[tag] = res
         pars = "  ".join(f"{k}={v['value']:.4g}(-{abs(v['err_lo']):.2g}/+{v['err_hi']:.2g})"
                          for k, v in res.items() if isinstance(v, dict))
-        print(f"{args.interval:17s} {tag:12s} C={res['C']}  exp {res['C_expected']} +- {res['C_expected_rms']}  rc={p.returncode} | {pars}")
+        print(f"{args.interval:17s} {tag:12s} C={res['C']}  W={res['W']}  exp {res['C_expected']} +- {res['C_expected_rms']}  rc={p.returncode} | {pars}")
     return results
 
 
