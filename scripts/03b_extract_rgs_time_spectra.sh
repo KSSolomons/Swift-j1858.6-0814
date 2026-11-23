@@ -12,13 +12,14 @@
 
 # --- CONFIGURATION ---
 
-# 1. TIME INTERVALS (Format: "Name|Expression")
-CONFIGS=(
-    "Full|"
-    "Persistent|(TIME IN [701642768.492053:701658528.492053])"
-    "Dipping|(TIME IN [701596278.492053:701625198.492053])"
-    "Shallow|(TIME IN [701592818.492053:701596278.492053]) || (TIME IN [701625198.492053:701628548.492053]) || (TIME IN [701632768.492053:701642768.492053]) || (TIME IN [701658528.492053:701675918.492053])"
-    )
+# 1. INTERVALS -- time selections come from GTI files written by scripts/make_interval_gtis.py
+#    (products/<obsid>/gti/<name>_tt.fits: spacecraft TT, matching the non-barycentred RGS
+#    event lists; the pn uses the *_tdb.fits twins, so both instruments see the same times).
+#    The flux states go to rgs/flux_resolved/{LowFlux,HighFlux} (names the analysis tools expect).
+#    Replaces 04b_extract_rgs_flux_resolved.sh and the hand-typed TIME expressions, which were
+#    applied in barycentric time to TT event lists (~75-81 s offset). See docs/phase_a_results.md.
+INTERVALS=(Full Persistent Shallow Dipping Eclipse Dipping_LowFlux Dipping_HighFlux)
+GTI_DIR="${PROJECT_ROOT}/products/${OBSID}/gti"
 
 # 2. GROUPING SETTINGS
 # Options: "opt" (Kaastra optimal binning) OR optmin OR "min" (Minimum counts)
@@ -124,9 +125,15 @@ perform_grouping() {
 # --- FUNCTION: Extract Interval ---
 extract_interval() {
     local name="$1"
-    local time_expr="$2"
+    local gti_file=""
+    [ "${name}" != "Full" ] && gti_file="${GTI_DIR}/${name}_tt.fits"
 
     local work_dir="${SPEC_DIR}/${name}"
+    local suffix="${name}"
+    case "${name}" in
+        Dipping_LowFlux)  work_dir="${RGS_DIR}/flux_resolved/LowFlux";  suffix="LowFlux" ;;
+        Dipping_HighFlux) work_dir="${RGS_DIR}/flux_resolved/HighFlux"; suffix="HighFlux" ;;
+    esac
 
     echo ""
     echo "=========================================================="
@@ -167,9 +174,9 @@ extract_interval() {
             inst_gtis="gti_rgs${inst}.fits"
         fi
 
-        # 2b. Time Interval GTI
-        if [ -n "${time_expr}" ]; then
-            tabgtigen table="${evenli_base}" expression="${time_expr}" gtiset="gti_time_r${inst}.fits" > /dev/null 2>&1
+        # 2b. Time Interval GTI (shared with pn, TT version)
+        if [ -n "${gti_file}" ]; then
+            cp -f "${gti_file}" "gti_time_r${inst}.fits"
             if [ -n "${inst_gtis}" ]; then
                 inst_gtis="${inst_gtis} gti_time_r${inst}.fits"
             else
@@ -180,8 +187,11 @@ extract_interval() {
         echo "Running rgsproc for RGS${inst} (${inst_exp_id}) with GTIs: ${inst_gtis:-None}"
 
         # 3. RUN RGSPROC (Now locked to the specific exposure ID)
+        # bkgcorrect=no: keep TOTAL (Poisson) source spectra; the background goes in BGSPEC and is
+        # handled by the fit. bkgcorrect=yes (used until 2026-11) wrote NET spectra with negative
+        # counts -- invalid for C-stat and subtracted twice when BGSPEC was also loaded.
         rgsproc orders='1 2' \
-                bkgcorrect=yes \
+                bkgcorrect=no \
                 xpsfexcl=99 \
                 auxgtitables="${inst_gtis}" \
                 withinstexpids=yes \
@@ -198,10 +208,10 @@ extract_interval() {
     done
 
     # 5. RENAME OUTPUTS
-    rename_products "${name}"
+    rename_products "${suffix}"
 
     # 6. GROUP SPECTRA
-    perform_grouping "${name}"
+    perform_grouping "${suffix}"
 
     # 7. CLEANUP
     rm -f *EVENLI*.FIT *SRCLI*.FIT *merged*.FIT
@@ -218,11 +228,24 @@ FLARE_GTIS=""
 
 echo "Flare GTIs found: ${FLARE_GTIS}"
 
-# 2. Loop through Configs
-for config in "${CONFIGS[@]}"; do
-    NAME="${config%%|*}"
-    EXPR="${config#*|}"
-    extract_interval "${NAME}" "${EXPR}" "${FLARE_GTIS}"
+# 2. Check GTIs, archive old products (moved, not deleted), loop over intervals
+for name in "${INTERVALS[@]}"; do
+    if [ "${name}" != "Full" ] && [ ! -f "${GTI_DIR}/${name}_tt.fits" ]; then
+        echo "ERROR: ${GTI_DIR}/${name}_tt.fits missing. Run: python scripts/make_interval_gtis.py"
+        exit 1
+    fi
+done
+STAMP=$(date +%Y%m%d_%H%M%S)
+for d in "${SPEC_DIR}" "${RGS_DIR}/flux_resolved"; do
+    if [ -d "${d}" ] && [ -n "$(ls -A "${d}")" ]; then
+        echo "Moving existing ${d} -> ${d}_superseded_${STAMP}"
+        mv "${d}" "${d}_superseded_${STAMP}"
+    fi
+done
+mkdir -p "${SPEC_DIR}" "${RGS_DIR}/flux_resolved"
+
+for NAME in "${INTERVALS[@]}"; do
+    extract_interval "${NAME}"
 done
 
 echo "=========================================================="

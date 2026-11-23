@@ -47,6 +47,14 @@ if [ -z "${_SAS_ODF_FILE}" ]; then
 fi
 export SAS_ODF="${_SAS_ODF_FILE}"
 
+# The SUM.SAS file stores the absolute ODF path; it goes stale when the drive moves
+# (e.g. /media -> /run/media). Fix with: sed -i "s#^PATH .*#PATH ${OBS_DIR_ODF}#" <SUM.SAS>
+_ODF_PATH_IN_SUM=$(grep -m1 "^PATH " "${SAS_ODF}" | cut -d' ' -f2-)
+if [ "$(cd "${_ODF_PATH_IN_SUM}" 2>/dev/null && pwd -P)" != "$(cd "${OBS_DIR_ODF}" && pwd -P)" ]; then
+    echo "ERROR: ${SAS_ODF} has PATH '${_ODF_PATH_IN_SUM}', but the ODF is in ${OBS_DIR_ODF}"
+    exit 1
+fi
+
 echo "SAS_CCF: $(basename "${SAS_CCF}")"
 echo "SAS_ODF: $(basename "${SAS_ODF}")"
 
@@ -55,7 +63,10 @@ echo "SAS_ODF: $(basename "${SAS_ODF}")"
 # <1.5% destruction in the PSF core (RAWX 35-40). No excision needed.
 IS_PILED_UP="no"
 SRC_RAWX_FILTER_STD="RAWX in [27:47]"
-BKG_RAWX_FILTER="RAWX in [3:8]"
+# Background: RAWX 2-4 (RAWX 1 is fully flagged). Phase A2 (2026-11-23): eclipse test shows no
+# significant source leak in 2-3, ~0.5% of source in 2-4 vs ~1% in 3-5. Always time-matched to
+# the source GTI. See docs/phase_a_results.md.
+BKG_RAWX_FILTER="RAWX in [2:4]"
 SRC_EXCISION_FILTER="!(RAWX in [36:38])"
 
 # --- 5. Utility Functions ---

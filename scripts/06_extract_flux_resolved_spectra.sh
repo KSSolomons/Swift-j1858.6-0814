@@ -1,4 +1,10 @@
 #!/bin/bash
+# SUPERSEDED (2026-11-23): all pn spectra (Full, intervals, eclipse, flux-resolved) are now made by
+# 05_extract_time_spectra.sh from the GTI files of scripts/make_interval_gtis.py.
+# The original script is kept below for reference but does not run. See docs/phase_a_results.md (A2).
+echo "$(basename "$0") is superseded: run scripts/make_interval_gtis.py then scripts/05_extract_time_spectra.sh" >&2
+exit 1
+
 #
 # SCRIPT: 06_extract_flux_resolved_spectra.sh
 #

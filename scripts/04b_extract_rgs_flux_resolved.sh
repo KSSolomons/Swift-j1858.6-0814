@@ -1,4 +1,11 @@
 #!/bin/bash
+# SUPERSEDED (2026-11-23): RGS flux-resolved spectra are now made by 03b_extract_rgs_time_spectra.sh
+# from the shared GTI files of scripts/make_interval_gtis.py (same times as pn, in TT).
+# This version used a background-subtracted pn light curve in barycentric time on TT event lists,
+# its own GTI cleanup, and bkgcorrect=yes. Kept for reference; does not run.
+echo "$(basename "$0") is superseded: run scripts/make_interval_gtis.py then scripts/03b_extract_rgs_time_spectra.sh" >&2
+exit 1
+
 #
 # SCRIPT: 04b_extract_rgs_flux_resolved_robust.sh
 #
