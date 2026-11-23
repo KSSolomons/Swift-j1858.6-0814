@@ -170,6 +170,6 @@ Caveats and open points:
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
-- Switch pn SPEX fits (workflow + Phase C pn scans) to `fit stat wstat`. Keep C-stat for RGS with the smoothed background.
+- ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
 - RGS dip spectra with the pn continuum + absorber frozen, local N_H free.
 - Alternative continuum `dbb + comt` (ΔC comparison).

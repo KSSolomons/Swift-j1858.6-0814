@@ -54,6 +54,10 @@ class WorkflowConfig:
     # SPEX ignore file (no .com extension) relative to the run directory, from scripts/rgs_mask_to_spex.py;
     # executed after the band limits and BEFORE obin so optimal bins never straddle masked channels.
     rgs_mask_file: str | None = None
+    # Fit statistic. None = per instrument: pn -> wstat (the timing-mode background is scaled ~7x, and C-stat on the
+    # subtracted spectrum ignores its noise: C inflated by 13-70, errors ~15-20% too small; docs/phase_b_results.md B5);
+    # rgs -> cstat (smoothed background, effectively noiseless and not Poisson, so W-stat does not apply).
+    fit_stat: str | None = None
     log_suffix: str = ""     # Optional suffix for the log filename
     quit_at_end: bool = True # Whether to append 'quit' at the end of the script
 
@@ -433,7 +437,7 @@ def render_fit_script(cfg: WorkflowConfig, paths: WorkflowPaths, fit_model: bool
 
     lines += [
         "",
-        "fit stat cstat",
+        f"fit stat {cfg.fit_stat or ('wstat' if cfg.instrument == 'pn' else 'cstat')}",
     ]
 
     if cfg.fit_iter_cap is not None:

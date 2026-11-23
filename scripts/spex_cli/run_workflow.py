@@ -241,6 +241,12 @@ def _build_parser() -> argparse.ArgumentParser:
         dest="multi_sector",
         help="Disable multi-sector mode and treat RGS as a single sector")
     p.add_argument(
+        "--fit-stat",
+        choices=["cstat", "wstat"],
+        default=None,
+        help="Fit statistic (default: wstat for pn, whose scaled background noise C-stat ignores; cstat for RGS "
+             "with the smoothed background)")
+    p.add_argument(
         "--setup-only",
         action="store_true",
         help="Generate a SPEX script that loads data and sets up models, but skips fitting and does not quit. Prints instructions to launch interactive SPEX.")
@@ -285,6 +291,7 @@ def main(argv: list[str] | None = None) -> int:
         rgs_regions=args.rgs_regions,
         multi_sector=args.multi_sector if args.instrument == "rgs" else False,
         rgs_mask_file=_rgs_mask_file(args),
+        fit_stat=args.fit_stat,
         include_xabs=args.xabs,
         quit_at_end=not args.setup_only,
     )

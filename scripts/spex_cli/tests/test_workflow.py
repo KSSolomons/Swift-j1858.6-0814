@@ -25,7 +25,7 @@ class SpexCliWorkflowTests(unittest.TestCase):
         workflow = _load_module("spex_cli_workflow_test", SCRIPT_DIR / "workflow.py")
         cfg = workflow.WorkflowConfig(obsid="0865600201", instrument="pn")
         paths, script, _ = workflow.build_workflow(REPO_ROOT, cfg)
-        self.assertIn("fit stat cstat", script)
+        self.assertIn("fit stat wstat", script)  # pn default: W-stat (scaled timing-mode background)
         self.assertIn("com hot", script)
         self.assertIn("par show free", script)
         self.assertIn("obin", script)
@@ -67,9 +67,18 @@ class SpexCliWorkflowTests(unittest.TestCase):
 
             # Should still have a single fit call
             self.assertIn("fit", script)
-            self.assertIn("fit stat cstat", script)
+            self.assertIn("fit stat wstat", script)
         finally:
             tmp_path.unlink()
+
+    def test_fit_stat_defaults_per_instrument_and_override(self):
+        workflow = _load_module("spex_cli_workflow_stat", SCRIPT_DIR / "workflow.py")
+        _, rgs, _ = workflow.build_workflow(REPO_ROOT, workflow.WorkflowConfig(obsid="0865600201", instrument="rgs"))
+        self.assertIn("fit stat cstat", rgs)
+        self.assertNotIn("fit stat wstat", rgs)
+        _, pn_c, _ = workflow.build_workflow(
+            REPO_ROOT, workflow.WorkflowConfig(obsid="0865600201", instrument="pn", fit_stat="cstat"))
+        self.assertIn("fit stat cstat", pn_c)
 
     def test_workflow_without_best_fit_params_uses_fallback_defaults(self):
         workflow = _load_module("spex_cli_workflow_nob", SCRIPT_DIR / "workflow.py")
