@@ -109,7 +109,12 @@ def resolve_pn_dataset(products_root: Path, obsid: str, interval: str) -> PnData
 
 
 def resolve_rgs_datasets(products_root: Path, obsid: str, interval: str,
-                         orders: tuple[int, ...] = (1, 2)) -> list[RgsDataset]:
+                         orders: tuple[int, ...] = (1, 2), bkg_kind: str = "local") -> list[RgsDataset]:
+    """bkg_kind: 'local' = rgsproc BGSPEC (rgs{i}_bkg_o{n}_*), 'smooth' = smoothed local background
+    from scripts/smooth_rgs_bkg.py (rgs{i}_bkgsm_o{n}_*; noise-free, hot-pixel spikes excluded)."""
+    if bkg_kind not in ("local", "smooth"):
+        raise ValueError("bkg_kind must be 'local' or 'smooth'")
+    bkg_tag = "bkg" if bkg_kind == "local" else "bkgsm"
     rgs_root = products_root / obsid / "rgs"
     interval_dir = _find_interval_dir(rgs_root, interval)
 
@@ -118,7 +123,7 @@ def resolve_rgs_datasets(products_root: Path, obsid: str, interval: str,
         for order in orders:
             prefix = f"rgs{inst}_src_o{order}_{interval}"
             spec = _first_name_match(interval_dir, [f"{prefix}.fits", f"{prefix}.pha"])
-            bkg = _first_name_match(interval_dir, [f"rgs{inst}_bkg_o{order}_{interval}.fits"])
+            bkg = _first_name_match(interval_dir, [f"rgs{inst}_{bkg_tag}_o{order}_{interval}.fits"])
             rmf = _first_name_match(interval_dir, [f"rgs{inst}_o{order}_{interval}.rmf"])
 
             if spec and bkg and rmf:
@@ -314,7 +319,8 @@ def _run_conversion(args: argparse.Namespace) -> int:
         default_out = _default_pn_out_base(products_root, args.obsid, args.interval)
     else:
         orders = tuple(int(o) for o in getattr(args, 'orders', '1,2').split(','))
-        datasets = resolve_rgs_datasets(products_root, args.obsid, args.interval, orders=orders)
+        datasets = resolve_rgs_datasets(products_root, args.obsid, args.interval, orders=orders,
+                                        bkg_kind=getattr(args, "rgs_bkg", "local"))
         default_out = _default_rgs_out_base(products_root, args.obsid, args.interval)
 
     out_base = Path(args.out_base).expanduser().resolve() if args.out_base else default_out
@@ -327,6 +333,7 @@ def _run_conversion(args: argparse.Namespace) -> int:
         "obsid": args.obsid,
         "interval": args.interval,
         "multi_sector": multi_sector,
+        "rgs_bkg": getattr(args, "rgs_bkg", None) if args.instrument == "rgs" else None,
         "datasets": [{k: str(v) if isinstance(v, Path) else v for k, v in asdict(d).items()} for d in datasets],
         "out_base": str(out_base),
     }
@@ -392,6 +399,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                             help="Place RGS1 in Sector 1 and RGS2 in Sector 2 (for cross-calibration, default: True)")
             sp.add_argument("--no-multi-sector", action="store_false", dest="multi_sector",
                             help="Disable multi-sector conversion (merge RGS1 and RGS2 into a single sector)")
+            sp.add_argument("--rgs-bkg", choices=["local", "smooth"], default="smooth",
+                            help="RGS background: 'smooth' (default; smoothed local background from "
+                                 "scripts/smooth_rgs_bkg.py) or 'local' (raw rgsproc BGSPEC)")
             sp.add_argument("--orders", default="1",
                             help="Comma-separated RGS orders to include (default: 1)")
 

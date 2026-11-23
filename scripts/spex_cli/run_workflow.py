@@ -99,6 +99,18 @@ def _write_text(path: Path, text: str) -> Path:
     return path
 
 
+def _rgs_mask_file(args) -> str | None:
+    """Relative path (from the SPEX run directory, two levels below rgs/spex/) of the mask ignore file."""
+    if args.instrument != "rgs" or getattr(args, "no_rgs_mask", False):
+        return None
+    root = Path(args.repo_root).expanduser().resolve()
+    f = root / "products" / args.obsid / "rgs" / "spex" / "rgs_mask_ignore_o1.com"
+    if not f.exists():
+        print(f"NOTE: no RGS mask file at {f}; run scripts/rgs_mask_to_spex.py to create it.")
+        return None
+    return "../../rgs_mask_ignore_o1"
+
+
 def _run_spex_batch(spex_bin: str, script_path: Path, log_path: Path, spex_threads: int | None = None) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     # SPEX will not overwrite existing log files, so we must delete it first
@@ -219,6 +231,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Treat RGS1 and RGS2 as separate SPEX sectors for cross-calibration "
              "(default: True)")
     p.add_argument(
+        "--no-rgs-mask",
+        action="store_true",
+        help="Do not apply the A3 RGS channel masks (products/<obsid>/rgs/spex/rgs_mask_ignore_o1.com, "
+             "from scripts/rgs_mask_to_spex.py). Masks are applied by default when that file exists.")
+    p.add_argument(
         "--no-multi-sector",
         action="store_false",
         dest="multi_sector",
@@ -267,6 +284,7 @@ def main(argv: list[str] | None = None) -> int:
         rgs_lam_max=args.rgs_lam_max,
         rgs_regions=args.rgs_regions,
         multi_sector=args.multi_sector if args.instrument == "rgs" else False,
+        rgs_mask_file=_rgs_mask_file(args),
         include_xabs=args.xabs,
         quit_at_end=not args.setup_only,
     )

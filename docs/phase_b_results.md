@@ -27,8 +27,30 @@ Checks (`products/0865600201/pn/spex/Persistent/check/`, plot `b1_pn_persistent_
 
 The old SPEX pn fits (e.g. Full, C = 7 823 vs 709) failed because of the broken spectra and/or the default starting values; with the corrected spectra the simple Caruso-type continuum fits.
 
+## B1: RGS Persistent (SPEX)
+
+Setup (`run_workflow.py --instrument rgs --interval Persistent --rgs-lam-min 7 --rgs-lam-max 28 --binning optimal --no-fit-iter-cap --best-fit-params products/0865600201/phase_b/start_from_pn_persistent.json --run`):
+- RGS1 and RGS2, order 1, multi-sector (RGS1/RGS2 shape and norms tied; one free RGS2/RGS1 cross-normalisation).
+- **Smoothed local background** (`port_to_spex.py rgs --rgs-bkg smooth`, the new default). The SPEX net counts match a direct calculation (2 204/2 205 and 2 791/2 791).
+- **A3 masks applied** (`scripts/rgs_mask_to_spex.py` → `rgs/spex/rgs_mask_ignore_o1.com`; 41 + 28 ranges, ~13 Å per RGS). The workflow now executes this file before `obin` by default (`--no-rgs-mask` to disable).
+- SPEX must run single-threaded for RGS (it segfaults in `conresp_mat` with OpenMP threads); `run_workflow.py` already forces this.
+
+| Fit | C | Expected | Notes |
+|---|---|---|---|
+| All free | **573.0** | 588.6 ± 35.0 | passes. N_H(local) → 0, Γ = 2.61, bb kT = 0.62 keV, bb norm 3.0×10⁻⁸, pow norm 0.29; RGS2/RGS1 = 1.009 |
+| pn Persistent shape frozen (N_H, kT, Γ), norms free | **584.0** | 590.7 ± 34.8 | ΔC = 11 for 3 fewer parameters (p ≈ 0.01, ~2.5σ). bb norm 1.12×10⁻⁸ (+35% vs pn), pow norm 0.924 (−6%); RGS2/RGS1 = 0.988 |
+
+**Reading:**
+- RGS alone (0.44–1.8 keV) cannot separate bb, pow and absorption: the free-fit parameters are degenerate, not a different continuum.
+- The pn continuum describes RGS acceptably, with the soft normalisation ~6–35% different. That is a pn/RGS cross-calibration question for B4 (joint fit with a free pn/RGS constant), not a model failure.
+
+Residuals (`rgs/spex/Persistent/check/b1_rgs_persistent_resid.png`):
+- Within ~±2σ, runs z = +0.4 (RGS1) / −0.5 (RGS2), no structure at the §1 lines.
+- Extreme points (−26 to −50σ) are artefacts: thin bins at mask edges with **zero source counts** (data = −background), whose plotted error is only the background-smoothing error. The C-statistic treats them correctly. Phase C must drop sliver bins next to masked ranges.
+- Two moderate deficits in clean channels: RGS1 10.2 Å (−4.8σ, near Ne X Lyβ 10.24 Å) and RGS2 16.76 Å (−5.1σ, near Fe XVII 16.78 Å). The errors here come from observed counts, which exaggerates low-count deficits, and these come out of ~560 bins. **Watch list for Phase C, not detections.**
+
 ## Still to do in B1–B3
 - 1σ errors (`error dchi 1`) for the results table (Caruso quotes 1σ).
-- RGS Persistent: needs the smoothed background (`rgs*_bkgsm_*`) in the SPEX conversion (`port_to_spex.py` currently uses the raw BGSPEC) and the A3 masks as `ign` ranges.
+- B4: joint pn + RGS Persistent fit with a free pn/RGS cross-normalisation (the RGS-vs-pn soft normalisation differs by ~6–35%).
 - XSPEC cross-check of the pn Persistent fit (B3: parameters agree within errors).
 - Alternative continuum `dbb + comt` (ΔC comparison); other intervals; joint pn+RGS (B4); dips (B5).

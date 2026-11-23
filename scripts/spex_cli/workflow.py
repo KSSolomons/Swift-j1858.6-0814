@@ -51,6 +51,9 @@ class WorkflowConfig:
     rgs_lam_max: float = 38.0   # Angstroms
     rgs_regions: str = "1:4"
     multi_sector: bool = False  # Treat RGS1/RGS2 as separate SPEX sectors for cross-calibration
+    # SPEX ignore file (no .com extension) relative to the run directory, from scripts/rgs_mask_to_spex.py;
+    # executed after the band limits and BEFORE obin so optimal bins never straddle masked channels.
+    rgs_mask_file: str | None = None
     log_suffix: str = ""     # Optional suffix for the log filename
     quit_at_end: bool = True # Whether to append 'quit' at the end of the script
 
@@ -248,6 +251,8 @@ def render_fit_script(cfg: WorkflowConfig, paths: WorkflowPaths, fit_model: bool
                 f"ign ins 1:2 reg {reg_chunk} 0.0:{lam_min:.4f} unit a",
                 f"ign ins 1:2 reg {reg_chunk} {lam_max:.4f}:1000.0 unit a",
             ]
+            if cfg.rgs_mask_file:
+                lines.append(f"log exe {cfg.rgs_mask_file}")
             if cfg.binning_strategy == "min_counts":
                 lines.append(f"vbin ins 1:2 reg {reg_chunk} {lam_min:.4f}:{lam_max:.4f} 1 {snr_str} unit a")
             elif cfg.binning_strategy == "optimal":
@@ -269,6 +274,8 @@ def render_fit_script(cfg: WorkflowConfig, paths: WorkflowPaths, fit_model: bool
                 f"ign ins 1 reg {reg_chunk} 0.0:{lam_min:.4f} unit a", # Trim edges
                 f"ign ins 1 reg {reg_chunk} {lam_max:.4f}:1000.0 unit a",
             ]
+            if cfg.rgs_mask_file:
+                lines.append(f"log exe {cfg.rgs_mask_file}")
             if cfg.binning_strategy == "min_counts":
                 lines.append(f"vbin ins 1 reg {reg_chunk} {lam_min:.4f}:{lam_max:.4f} 1 {snr_str} unit a")
             elif cfg.binning_strategy == "optimal":

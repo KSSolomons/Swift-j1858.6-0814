@@ -8,7 +8,7 @@
 >   Found that the existing pn spectra are inconsistent or partly broken (background regions differ, a corrupted region keyword in the Feb files, biased flux split), so **all pn spectra need re-extraction** before Phase B.
 > - **Not started:** Phases B–D. The old blind-search CSVs in `products/` are *not* results (see §0, and phase_a_results A2: the April pn searches used the corrupted spectra).
 > - **Re-extraction done 2026-11-23** (SAS 22.1.0 installed; all checks pass; see phase_a_results "Re-extraction done").
-> - **Phase B started 2026-11-23:** pn Persistent continuum passes the C-stat criterion (C = 68.6 vs 78.0 ± 12.5); see `docs/phase_b_results.md`. **Next:** RGS Persistent (smoothed background + masks into SPEX), XSPEC cross-check, other intervals.
+> - **Phase B started 2026-11-23:** pn Persistent continuum passes the C-stat criterion (C = 68.6 vs 78.0 ± 12.5); see `docs/phase_b_results.md`. RGS Persistent passes too (C = 573 vs 589 ± 35; smoothed background + masks now in the SPEX pipeline). **Next:** B4 joint pn+RGS, XSPEC cross-check, other intervals.
 > - **Open decisions (§8):** search engine split, pn-first or RGS-first, pn background, RGS order 2.
 
 **Data:** XMM-Newton 0865600201, 2020-03-26/27, ~85 ks. EPIC-pn timing mode + RGS1/2.
