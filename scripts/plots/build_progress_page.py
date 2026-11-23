@@ -91,7 +91,7 @@ def build():
   <h1>Swift J1858.6−0814: data checks, continuum and dips</h1>
   <p>Where the line-search project stands after Phases A and B: what the data look like, how the continuum and the dips were modelled, and which problems were found and fixed on the way.</p>
   <div class="meta">Status 2026-11-23 · branch cleanup/workspace-tidy · latest commit 8cfeb43 · full numbers in docs/phase_a_results.md and docs/phase_b_results.md</div>
-  <nav aria-label="Sections"><a href="#findings">Key findings</a><a href="#timeline">Light curve</a><a href="#phase-a">Data checks</a><a href="#continuum">Continuum</a><a href="#dips">Dips (pn)</a><a href="#rgs">Dips (RGS)</a><a href="#statistic">Fit statistic</a><a href="#next">Next</a></nav>
+  <nav aria-label="Sections"><a href="#findings">Key findings</a><a href="#timeline">Light curve</a><a href="#phase-a">Data checks</a><a href="#continuum">Continuum</a><a href="#dips">Dips (pn)</a><a href="#rgs">Dips (RGS)</a><a href="#scan">Line search</a><a href="#statistic">Fit statistic</a><a href="#next">Next</a></nav>
 </header>""")
 
     s.append("""<section id="findings"><header><h2>Key findings so far</h2></header>
@@ -167,6 +167,18 @@ def build():
     s.append(img("phase_b/figures/rgs_joint_ratio.png", "joint RGS fit residuals", "Phase C baseline: Persistent and Shallow RGS fitted together with one shared model and a separate normalisation for each spectrum (C = 1234.9, expected 1202 ± 50). Data/model in 0.5 Å bins. Both are flat within ~10% up to 20 Å. Shallow is 2–6% fainter than Persistent in RGS although 3% brighter in pn: it has slightly more soft absorption from its small dips, which also explains the higher N<sub>H</sub> RGS found for Shallow alone. Sharing one N<sub>H</sub> costs ΔC = 3.3 (~1.8σ)."))
     s.append("""</section>""")
 
+    s.append("""<section id="scan"><header><div class="eyebrow">Phase C · C2–C4</div><h2>Blind line search: nothing significant</h2>
+<p>A Gaussian is stepped every 0.02 Å across 7–28 Å at three widths, fitting only its strength (emission or absorption) on top of the frozen joint baseline. 1020 noise-only simulations, scanned identically, calibrate how large a peak noise produces somewhere in the search.</p></header>""")
+    s.append(img("phase_b/figures/rgs_line_scan.png", "RGS line scan", "Signed ΔC for each line width (emission up, absorption down). Grey dots: within 0.05 Å of a mask edge. Dashed: ΔC = 9 (local 3σ). With ~3000 trials, noise alone gives a largest peak of ΔC ≈ 10 in a typical search and 13.7 in 10% of searches. The strongest feature, broad emission at 25.9 Å (ΔC 15.3), has a whole-search probability of 0.053 (1.6σ). It sits past the O K edge where the background dominates, on a mask edge, with no identification. No absorption feature exceeds noise."))
+    s.append("""<div class="tbl"><table><thead><tr><th>Strongest feature</th><th>ΔC</th><th>p (same width, sign)</th><th>p (whole search)</th></tr></thead><tbody>
+<tr><td>Broad emission, 25.86 Å (3000 km/s)</td><td class="num">15.3</td><td class="num">0.007 (2.5σ)</td><td class="num">0.053 (1.6σ)</td></tr>
+<tr><td>Same, mask-edge positions excluded</td><td class="num">13.5</td><td class="num">0.016 (2.2σ)</td><td class="num">0.091 (1.3σ)</td></tr>
+<tr><td>Unresolved emission, 25.88 Å</td><td class="num">12.1</td><td class="num">0.091 (1.3σ)</td><td class="num">0.24 (0.7σ)</td></tr>
+<tr><td>Best absorption, 13.74 Å</td><td class="num">10.2</td><td class="num">0.32 (0.5σ)</td><td class="num">0.50 (0σ)</td></tr>
+</tbody></table></div>
+<p class="note">Checks behind these numbers: the fast simulation code reproduces the SPEX scan (ΔC to ~0.01), noise-only ΔC at a fixed wavelength follows χ²₁ exactly, the fake spectra match the data's goodness of fit, and injected lines are recovered at the expected strength. Along the way, SPEX's neutral absorber was found to produce negative flux at the O I 23.5 Å line core; this affects only a few RGS1 bins there.</p>
+</section>""")
+
     s.append("""<section id="statistic"><header><div class="eyebrow">Phase B · method</div><h2>Fit statistic: why pn now uses W-stat</h2>
 <p>SPEX C-stat was 25–100 higher than XSPEC for the same models. Swapping continua between the codes changed nothing; the cause is the statistic.</p></header>
 <div class="tbl"><table><thead><tr><th>Fit</th><th>SPEX C-stat</th><th>SPEX W-stat</th><th>XSPEC W-stat</th></tr></thead><tbody>
@@ -179,9 +191,9 @@ def build():
 
     s.append("""<section id="next"><header><h2>What is next</h2></header>
 <ul>
-<li>Phase C line scan on the joint Persistent + Shallow RGS baseline (~13 800 net counts, 3× Persistent alone), skipping trial lines within 0.05 Å of a mask edge; every candidate checked in each interval separately.</li>
+<li>Turn the null result into upper limits on the target lines (O VIII, O VII, Ne IX/X, Fe XVII, Mg, Fe XXV/XXVI) by injecting lines into fakes (C5).</li><li>Targeted searches at the §1 lines (small windows, small trial penalty); pn Fe K scan; 10⁴ simulations before quoting anything above ~2.5σ.</li>
 <li>1σ errors for the B1 table; alternative continuum (disc blackbody + Comptonisation) for comparison.</li>
-<li>Line-search simulations (C4) must resample the background and draw the pn continuum from its covariance.</li>
+<li>Simulation refinements: refit N<sub>H</sub> per fake and resample the background (both currently make p-values slightly optimistic).</li>
 <li>Later: the 2019 observations (0831791201, 0831791701), already reprocessed, for line recovery checks.</li>
 </ul></section>
 </div>""")

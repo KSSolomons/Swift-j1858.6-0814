@@ -331,13 +331,65 @@ def fig_rgs_joint():
     plt.close(fig)
 
 
+LINES_A = {"Mg XII": 8.42, "Mg XI": 9.17, "Ne X Lyb": 10.24, "Ne X": 12.13, "Ne IX": 13.45, "Fe XVII": 15.01,
+           "Fe XVII ": 16.78, "Fe XVII  ": 17.05, "O VIII": 18.97, "O VII": 21.60, "N VII": 24.78}
+
+
+def fig_scan():
+    """Signed Delta C of the RGS line scan (emission up, absorption down) for each width."""
+    sdir = REPO / "products" / OBS / "rgs" / "spex" / "joint_Persistent_Shallow" / "scan"
+    files = sorted(sdir.glob("scan_*kms.csv"), key=lambda f: int(f.stem.split("_")[1][:-3]))
+    if not files:
+        print("no scan yet")
+        return
+    mask = (sdir.parent / "baseline" / "mask.com").read_text().splitlines()
+    rng = {1: [], 2: []}
+    for ln in mask:
+        m = __import__("re").match(r"ign ins (\d+) reg 1 ([0-9.]+):([0-9.]+) unit a", ln)
+        if m and int(m.group(1)) <= 2:
+            rng[int(m.group(1))].append((float(m.group(2)), float(m.group(3))))
+    fig, axes = plt.subplots(len(files), 1, figsize=(10, 2.7 * len(files)), sharex=True)
+    axes = np.atleast_1d(axes)
+    wcol = {100: "#2a78d6", 1000: "#eb6834", 3000: "#1baf7a"}
+    for ax, f in zip(axes, files):
+        v = int(f.stem.split("_")[1][:-3])
+        d = np.genfromtxt(f, delimiter=",", names=True, dtype=None, encoding=None)
+        sgn = np.where(d["sign"] == "em", 1, -1) * np.clip(d["dC"], 0, None)
+        for lo, hi in [(a, b) for a, b in rng[1] if b - a > 0.15 and a < 28 and b > 7]:
+            ax.axvspan(max(lo, 7), min(hi, 28), ymin=0.5, ymax=1, color="#2a78d6", alpha=0.06, lw=0)
+        for lo, hi in [(a, b) for a, b in rng[2] if b - a > 0.15 and a < 28 and b > 7]:
+            ax.axvspan(max(lo, 7), min(hi, 28), ymin=0, ymax=0.5, color=INK2, alpha=0.06, lw=0)
+        ax.plot(d["lambda_A"], sgn, color=wcol.get(v, INK), lw=1.1)
+        edge = d["near_mask_edge"] == 1
+        ax.plot(d["lambda_A"][edge], sgn[edge], ".", ms=2.5, color=INK2, label="within 0.05 Å of a mask edge")
+        for y in (9, -9):
+            ax.axhline(y, color=INK2, lw=0.8, ls="--")
+        ax.axhline(0, color=INK2, lw=0.8)
+        lim = max(12, np.nanmax(np.abs(sgn)) * 1.15)
+        ax.set_ylim(-lim, lim)
+        for name, lam in LINES_A.items():
+            ax.axvline(lam, color=INK2, lw=0.5, ls=":")
+            if ax is axes[0]:
+                ax.text(lam, lim * 1.02, name.strip(), rotation=90, fontsize=7, ha="center", va="bottom", color=INK2)
+        ax.text(0.005, 0.95, f"FWHM {v} km/s" + (" (unresolved)" if v <= 100 else ""), transform=ax.transAxes,
+                fontsize=9, va="top", color=INK)
+        ax.set_ylabel("± ΔC")
+    axes[0].legend(fontsize=7.5, loc="lower right")
+    axes[-1].set_xlabel("wavelength (Å, observed)   — dashed: ΔC = 9 (local 3σ; NOT global significance)")
+    fig.suptitle("RGS blind line scan, Persistent + Shallow joint baseline: emission up, absorption down",
+                 x=0.02, ha="left", color=INK, y=1.0)
+    fig.tight_layout()
+    fig.savefig(OUT / "rgs_line_scan.png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     xspec.Xset.chatter = 0
-    which = sys.argv[1:] or ["spectra", "residuals", "ladder", "unfolded", "rgs", "rgs_joint"]
+    which = sys.argv[1:] or ["spectra", "residuals", "ladder", "unfolded", "rgs", "rgs_joint", "scan"]
     for w in which:
         {"spectra": fig_spectra, "residuals": fig_residuals, "ladder": fig_ladder,
-         "unfolded": fig_unfolded, "rgs": fig_rgs, "rgs_joint": fig_rgs_joint}[w]()
+         "unfolded": fig_unfolded, "rgs": fig_rgs, "rgs_joint": fig_rgs_joint, "scan": fig_scan}[w]()
         print("done", w, flush=True)
 
 

@@ -205,9 +205,33 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 - **Interval decision (2026-11-23, with Kyle):** Persistent stays a separate interval because it is the most stable (1.6% rms vs 3–8% in Shallow segments). Shallow's small dips are ~2% of its counts (3σ rate cut) and are kept. Lines are searched in the joint fit, and every candidate must be checked in Persistent and Shallow separately (and with the 3σ small-dip cut as a robustness test).
 - **Mask-edge sliver bins:** handled in the scan, not in the data. Trial lines within 0.05 Å of a mask edge are skipped.
 
+## Phase C2–C4: RGS blind line scan and global significance (2026-11-23)
+**Scan** (`scripts/spex_cli/rgs_line_scan.py`, SPEX, on the joint Persistent+Shallow baseline): 0.02 Å grid over 7–28 Å (1049 points), FWHM 100 / 1000 / 3000 km/s. Continuum and normalisations frozen; only the Gaussian norm is free and may be negative. The line is created before `sector copy 1` and coupled to sector 2, with the negative range set in **both** sectors (sector 2 defaulted to a lower limit of 0). Points within 0.05 Å of a mask edge are flagged, not skipped (28% of the grid; skipping would lose ~14 Å). Output `rgs/spex/joint_Persistent_Shallow/scan/`, figure `phase_b/figures/rgs_line_scan.png`.
+
+**Fast re-implementation for simulations** (`scripts/spex_cli/fast_line_scan.py`): counts from the `.spo` files, the baseline model per channel from a SPEX dump, line templates folded through the `.res` response × absorber transmission T(E) from SPEX. Validation against the SPEX scan: baseline C 1234.91 exactly; ΔC agrees to median 0.003–0.009, ≤0.1 everywhere except ≤0.6 for 3000 km/s at the Fe L edge (17.38 Å) and ≤0.5 at the O I line (23.4–23.6 Å), only where ΔC ≤ 3.5. 0.4 s per scan instead of ~20 min.
+
+**SPEX artefact found:** `hot` at 10⁻⁶ keV gives a **negative absorbed flux** at the O I 1s–2p core (23.49–23.53 Å; 3.2 eV of the feature's 6.6 eV equivalent width, min T = −7.6). Same at 5×10⁻⁴ keV; at 2×10⁻³ keV the absorber is no longer neutral (Fe L T 0.46 → 0.62). After the RGS LSF the folded model stays positive (a ~50% dip over ~0.1 Å, RGS1 only), so the effect is confined to ~5 RGS1 bins at 23.5 Å. T is clipped to [0, 1] in the fast templates. Worth a SPEX bug report; consider an alternative Galactic absorber for the final continuum.
+
+**Self-tests** (`scripts/spex_cli/check_look_elsewhere.py`, 300 noise-only fakes):
+- local null at fixed λ follows χ²₁: P(ΔC > 2.71/3.84/6.63/9) = 10.2/5.10/1.03/0.28% vs 9.97/5.00/1.00/0.27%; mean ΔC 1.01; emission fraction 0.49;
+- fakes' baseline C 1204 ± 49 vs SPEX expected 1202 ± 50; real data +0.6 sd;
+- free fits converge exactly. 0.09% end on the μ ≥ 0 boundary (absorption into zero-count bins), 51 of 54 at mask-edge sliver bins; they move the 95th percentile of the noise maximum from 13.1 to 13.5 only;
+- injected lines are recovered with the expected ΔC.
+
+**Simulations:** 1020 noise-only spectra from the baseline, continuum level drawn from its error (2.7%), instrument norms scattered by 2%, each instrument's scale refitted before scanning. Not included: refitting N_H per fake, and background resampling (smoothed background treated as known, as in the fit). Both make the fakes slightly too clean, so p-values are slightly optimistic.
+
+| noise maximum ΔC (50/90/99%) | emission | absorption |
+|---|---|---|
+| 100 km/s | 8.3 / 11.9 / 16.1 | 9.0 / 12.6 / 17.2 |
+| 1000 km/s | 7.9 / 11.5 / 15.7 | 8.5 / 12.3 / 17.0 |
+| 3000 km/s | 6.9 / 10.1 / 14.3 | 7.3 / 10.9 / 15.8 |
+| any width, either sign | 10.2 / 13.7 / 18.2 | |
+
+**Result (`global_significance.py`): no significant line.** Strongest feature: broad emission at 25.86 Å, ΔC = 15.3 (3000 km/s), global p = 0.007 for the same width and sign (2.5σ), 0.018 any width (2.1σ), **0.053 for the whole search (1.6σ)**. Excluding mask-edge positions: ΔC 13.5, whole-search p = 0.091 (1.3σ). Unresolved emission at the same place: p_whole = 0.24. Best absorption: 13.7 Å, ΔC ≤ 10.2, p_whole ≥ 0.50. The 25.9 Å feature lies past the O K edge where the background dominates and RGS2 showed a broad +3σ excess (25–27 Å); it sits on a mask edge and has no rest-frame identification. It is not a candidate.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup: joint Persistent + Shallow RGS~~ done (baseline above). Next: line scan on it, skipping mask edges.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). Next: C5 upper limits on the §1 lines (injection into fakes); targeted searches at the §1 lines; pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
