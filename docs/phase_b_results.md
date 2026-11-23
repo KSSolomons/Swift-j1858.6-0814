@@ -71,8 +71,64 @@ Fit the continuum with pn, then freeze its emission shape in the RGS fits (absor
   - Phase C scans RGS with the continuum frozen to pn (plus scale), as the plan already intended.
   - The C4 simulations must draw the pn continuum parameters from the pn fit covariance, so their uncertainty is propagated rather than ignored.
 
-## Still to do in B1–B3
-- 1σ errors (`error dchi 1`) for the results table (Caruso quotes 1σ).
+## B3: XSPEC cross-check of pn Persistent (2026-11-23)
+`scripts/xspec_cli/absorber_fit_xspec.py`: `TBabs(gal 0.183, frozen) × TBabs(loc) × (bbodyrad + powerlaw)`, abundances `lpgp` (Lodders+09 proto-solar = SPEX default), W-stat, 0.7–8 keV, ftgrouppha-opt grouping. Output `pn/xspec/Persistent/continuum.json`.
+
+| | SPEX | XSPEC |
+|---|---|---|
+| stat (expected) | C = 68.6 (78.0 ± 12.5) | W = 71.6 (77.0 ± 12.4) |
+| N_H,loc (10²⁰ cm⁻²) | 5.9 ± 1.6 | 10.7 ± 2.4 |
+| bb kT (keV) | 0.649 | 0.643 (0.628–0.661) |
+| Γ | 1.524 | 1.551 (1.505–1.594) |
+| without bb | C = 148.9 | W = 228.2 |
+
+Shape agrees within errors; the blackbody is required in both. N_H,loc differs by 1.7σ (TBabs vs SPEX `hot` cross-sections); small against the Galactic 18×10²⁰.
+
+## B5: absorber ladder on the dip intervals (2026-11-23)
+Continuum (shape and normalisation) frozen to each code's own Persistent fit; only absorbers free (Caruso et al. 2026 approach). Galactic N_H frozen.
+- **M0**: full-covering neutral absorber (SPEX `hot` at 10⁻⁶ keV / XSPEC `TBabs`).
+- **M1**: neutral partial coverer (`hot` with `fcov` / `TBpcf`).
+- **M2**: M1 × partially covering ionised absorber (`xabs` / `zxipcf`), log ξ ≤ 5.
+
+Scripts: `scripts/spex_cli/absorber_fit.py` (one start point per run) and `scripts/xspec_cli/absorber_fit_xspec.py` (grid of 4 / 12 / 48 start points per model, best kept; each fit in a forked child). Dipping_LowFlux uses 1.0–8 keV, the others 0.7–8 keV.
+
+| Interval | | M0 | M1 | M2 | expected |
+|---|---|---|---|---|---|
+| Dipping | XSPEC W | 3246 | 390 | **106 (+2.4σ)** | 77 ± 12 |
+| | SPEX C | 15900 | 433 | 150 (+5.8σ) | 78 ± 12 |
+| Dipping_LowFlux | XSPEC W | 528 | 209 | **82 (+1.3σ)** | 67 ± 12 |
+| | SPEX C | 1877 | 325 | 183 | 69 ± 12 |
+| Dipping_HighFlux | XSPEC W | 520 | **112 (+3.3σ)** | 107 | 72 ± 12 |
+| | SPEX C | 1100 | 138 | 138 (xabs → 0) | 74 ± 12 |
+| Shallow | XSPEC W | 252 | 252 | 240 | 81 ± 13 |
+| | SPEX C | 320 | 320 | 320 | 82 ± 13 |
+
+XSPEC best-fit absorbers (N_H in 10²² cm⁻², 1σ):
+
+| Interval | neutral partial coverer | second layer (zxipcf) |
+|---|---|---|
+| HighFlux (M1) | N_H 1.70 ± 0.07, f 0.61 ± 0.01 | not required (ΔW = 5 for 3 parameters) |
+| Dipping (M2) | N_H 8.2 ± 0.3, f 0.62 ± 0.03 | N_H 2.0 ± 0.3, log ξ 1.25 ± 0.2, f 0.79 ± 0.06 |
+| LowFlux (M2) | N_H 8.8 ± 0.4, f 0.72 (+0.02/−0.05) | N_H 1.08 ± 0.1, **log ξ < −1.27** (neutral), f 0.91 ± 0.02 |
+
+SPEX finds the same structure: LowFlux `xabs` log ξ runs to its lower limit (−2), HighFlux `xabs` N_H → 0, Dipping log ξ = 1.45 ± 0.1.
+
+Interpretation:
+- Dips are absorption events. Partial covering is essential: M0 → M1 improves the statistic by 300–2900. M1/M2 reach ≲ 3σ in XSPEC with no change to the intrinsic continuum.
+- Absorption deepens smoothly HighFlux → Dipping → LowFlux: N_H 1.7 → 8–9 × 10²², covering fraction 0.6 → 0.7–0.9.
+- **The ionised absorber is not robust.** It is needed only in the mixed Dipping average (log ξ ≈ 1.2–1.45). In LowFlux the second layer is neutral; in HighFlux it is absent. The Dipping "ionised" layer probably mimics a superposition of different neutral columns (a mixture of dip depths), not a photoionised absorber. Finer flux slicing would test this.
+- **Shallow is not an absorption state.** Its rate is above Persistent (8.55 vs 8.30 c/s) and its fitted N_H,loc is *below* Persistent. Absorption-only fails at 12–13σ in both codes, so the intrinsic continuum varied. Treat it as a second persistent state, or fit with a free normalisation.
+
+Caveats and open points:
+- SPEX is systematically worse than XSPEC for the same model, by ΔC ≈ 25–100 in M1/M2 (and its M0 minima sit at lower N_H). Likely causes: different neutral cross-sections at high N_H (TBabs with grains/H₂ vs `hot`), each code freezing its own Persistent continuum, and C-stat vs W-stat with different binning (`obin` vs ftgrouppha opt). Not yet resolved. XSPEC is the more converged reference (multi-start); SPEX uses one start (from the XSPEC solution for LowFlux and Dipping).
+- Single-start fits got stuck repeatedly: SPEX M1 initially pinned f = 1 at C = 1877 / 2089. Any further SPEX dip fits need several starts.
+- XSPEC `zxipcf` segfaults if a fit steps outside its table (log ξ ≥ 6 or N_H ≤ 0.05×10²²). The script now caps log ξ ≤ 5 and N_H ≥ 0.06; zero crashes in the final run.
+- An early SPEX run left `hot` T free (fixed). Its numbers are superseded.
+
+## Still to do in B1–B5
+- 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - Residual check of the pn-frozen RGS fit for a broad soft-band trend (see "Adopted strategy").
-- XSPEC cross-check of the pn Persistent fit (B3: parameters agree within errors).
-- Alternative continuum `dbb + comt` (ΔC comparison); other intervals; joint pn+RGS (B4); dips (B5).
+- Resolve the SPEX–XSPEC ΔC offset in the dip fits (swap continua; compare `hot` vs TBabs on a fixed model).
+- Shallow with a free continuum normalisation (`--free-norm` in SPEX, equivalent in XSPEC).
+- RGS dip spectra with the pn continuum + absorber frozen, local N_H free.
+- Alternative continuum `dbb + comt` (ΔC comparison).
