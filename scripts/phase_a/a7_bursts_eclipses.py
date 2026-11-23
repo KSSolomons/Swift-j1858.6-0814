@@ -47,7 +47,7 @@ Q_MASS = 0.1402
 
 # --- Selections (match scripts/sas_common.sh) ------------------------------------
 SRC_RAWX = (27, 47)
-BKG_RAWX = (3, 8)
+BKG_RAWX = (2, 4)  # the pipeline background columns (A2 decision; scripts/sas_common.sh)
 BANDS = {"soft": (500, 2000), "hard": (2000, 10000), "full": (500, 10000)}  # PI = eV
 
 # Interval definitions from scripts/05_extract_time_spectra.sh (MET TDB)
@@ -376,7 +376,7 @@ def main():
                    label="Predicted eclipse (Buisson+21)")
     ax.step(x(tc), rf, where="mid", color="k", lw=0.6, label="pn src RAWX 27-47, 0.5-10 keV")
     ax.step(x(tc), rb * (SRC_RAWX[1] - SRC_RAWX[0] + 1) / (BKG_RAWX[1] - BKG_RAWX[0] + 1),
-            where="mid", color="tab:blue", lw=0.6, label="bkg RAWX 3-8 (scaled to src width)")
+            where="mid", color="tab:blue", lw=0.6, label=f"bkg RAWX {BKG_RAWX[0]}-{BKG_RAWX[1]} (scaled to src width)")
     for cand in bursts["1s"]["candidates"]:
         ax.axvline(x(cand["t_peak"]), color="m", ls="--", lw=1)
     ax.set_ylabel(f"rate (c/s, {dtp:g} s bins)")
@@ -424,23 +424,43 @@ def main():
             axs[0].axvline(s * T_ECL / 2, color="0.5", lw=2, alpha=0.5)
         axs[0].axhline(0.1, color="0.7", lw=0.5)
         axs[0].axhline(0.9, color="0.7", lw=0.5)
-        axs[0].set_xlabel("time - predicted mid-eclipse (s)")
-        axs[0].set_ylabel("normalised rate (20 s bins, 3-bin smooth)")
+        fb = e["bands"]["full"]
+        if all(fb.get(k) is not None for k in ("ingress_t10", "egress_t10")):
+            tm = e["pred"]["t_mid_pred"]
+            i10, e10 = fb["ingress_t10"] - tm, fb["egress_t10"] - tm
+            axs[0].annotate("", xy=(i10, 0.5), xytext=(e10, 0.5),
+                            arrowprops=dict(arrowstyle="<->", color="0.3", lw=1))
+            axs[0].text(0.5 * (i10 + e10), 0.56, f"totality {e10 - i10:.0f} s", ha="center", fontsize=9, color="0.2")
+            axs[0].text(i10 - 200, 1.48, "ingress", ha="right", fontsize=9, color="0.2")
+            axs[0].text(e10 + 200, 1.48, "egress", ha="left", fontsize=9, color="0.2")
+        if rawx_prof:
+            for wname, col in (("post_egress", "k"), ("totality", "tab:red")):
+                a, b = e["rawx_windows"][wname]
+                axs[0].axvspan(a - e["pred"]["t_mid_pred"], b - e["pred"]["t_mid_pred"], ymin=0.0, ymax=0.04,
+                               color=col, alpha=0.6, lw=0)
+        axs[0].text(0.5, 0.055, "bars at bottom: windows used for the column profile (right)", transform=axs[0].transAxes,
+                    fontsize=7.5, color="0.4", va="bottom", ha="center")
+        axs[0].set_xlabel("time from predicted mid-eclipse (s)")
+        axs[0].set_ylabel("rate / out-of-eclipse rate (20 s bins, 3-bin smooth)")
         axs[0].set_ylim(-0.3, 1.6)
-        axs[0].legend()
-        axs[0].set_title(f"cycle {e['cycle']}: O-C = {e['o_minus_c_s']:.0f} s "
-                         f"(pred ±{e['pred']['t_mid_pred_err']:.0f} s)")
+        axs[0].legend(loc="upper center", bbox_to_anchor=(0.5, 0.9), fontsize=8,
+                      title="dotted: 90% / 10% crossings\ngrey bars: predicted contacts", title_fontsize=7.5)
+        axs[0].set_title(f"Eclipse (orbit {e['cycle']} after the ephemeris epoch): observed - predicted "
+                         f"mid-eclipse = {e['o_minus_c_s']:.0f} s (prediction ±{e['pred']['t_mid_pred_err']:.0f} s)",
+                         fontsize=10)
         if rawx_prof:
             cols = np.arange(1, 65)
             for wname, col in (("post_egress", "k"), ("totality", "tab:red")):
-                axs[1].step(cols, rawx_prof[wname]["rate_per_col"], where="mid", color=col, label=wname)
-            axs[1].axvspan(*SRC_RAWX, color="tab:green", alpha=0.1, label="src")
-            axs[1].axvspan(*BKG_RAWX, color="tab:blue", alpha=0.15, label="bkg")
+                axs[1].step(cols, rawx_prof[wname]["rate_per_col"], where="mid", color=col,
+                             label={"post_egress": "after eclipse (800 s, +2449 to +3249 s)",
+                                    "totality": "during totality (source hidden)"}[wname])
+            axs[1].axvspan(*SRC_RAWX, color="tab:green", alpha=0.1, label=f"src (RAWX {SRC_RAWX[0]}-{SRC_RAWX[1]})")
+            axs[1].axvspan(*BKG_RAWX, color="tab:blue", alpha=0.15, label=f"bkg (RAWX {BKG_RAWX[0]}-{BKG_RAWX[1]})")
             axs[1].set_yscale("log")
             axs[1].set_xlabel("RAWX")
             axs[1].set_ylabel("rate per column (c/s, 0.5-10 keV)")
             axs[1].legend()
-            axs[1].set_title("RAWX profile: out of eclipse vs totality")
+            axs[1].set_title("Counts across the CCD columns: source visible vs hidden", fontsize=10)
         fig.tight_layout()
         fig.savefig(out / f"a7_eclipse_zoom_cycle{e['cycle']}.png", dpi=150)
         plt.close(fig)
