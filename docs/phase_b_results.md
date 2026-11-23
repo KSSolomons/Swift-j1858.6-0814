@@ -229,9 +229,33 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 
 **Result (`global_significance.py`): no significant line.** Strongest feature: broad emission at 25.86 Å, ΔC = 15.3 (3000 km/s), global p = 0.007 for the same width and sign (2.5σ), 0.018 any width (2.1σ), **0.053 for the whole search (1.6σ)**. Excluding mask-edge positions: ΔC 13.5, whole-search p = 0.091 (1.3σ). Unresolved emission at the same place: p_whole = 0.24. Best absorption: 13.7 Å, ΔC ≤ 10.2, p_whole ≥ 0.50. The 25.9 Å feature lies past the O K edge where the background dominates and RGS2 showed a broad +3σ excess (25–27 Å); it sits on a mask edge and has no rest-frame identification. It is not a candidate.
 
+## Phase C5: equivalent-width limits on the §1 lines (2026-11-23)
+`scripts/spex_cli/line_upper_limits.py` (real data, joint Persistent+Shallow RGS baseline frozen, fast code). At each rest wavelength: best-fit EW, then the 90% interval from ΔC = 2.706 (XSPEC `error` convention). EW = line flux / continuum flux density, made independent of masks: line counts from the unmasked response × absorber transmission; continuum counts/Å from used channels within ±0.1 Å; both summed over the RGS that see the line. Positive = emission. Output `fast/line_upper_limits.json`.
+
+| line | λ (Å) | RGS | best EW (mÅ) | ΔC | 90% range (mÅ), unresolved |
+|---|---|---|---|---|---|
+| N VII Lyα | 24.78 | 2 | +143 | 2.9 | +5 … +318 |
+| O VII r | 21.60 | 1 | −65 | 0.7 | −164 … +72 |
+| O VII i | 21.80 | 1 | +61 | 0.5 | −74 … +246 |
+| O VII f | 22.10 | 1 | +154 | 2.4 | −8 … +356 |
+| O VIII Lyα | 18.97 | 1+2 | +34 | 1.4 | −13 … +88 |
+| Fe XVII | 17.05 | 2 | −65 | 4.7 | −102 … −17 |
+| Fe XVII | 15.01 | 1+2 | −29 | 3.4 | −51 … −3 |
+| Ne IX r | 13.45 | 2 | −15 | 0.5 | −45 … +20 |
+| Ne X Lyα | 12.13 | 2 | +0.5 | 0.0 | −28 … +33 |
+| Mg XI r | 9.17 | 1+2 | −9 | 0.6 | −28 … +11 |
+| Mg XII Lyα | 8.42 | 1+2 | +30 | 5.4 | +9 … +53 |
+
+1000 km/s widths give nearly the same ranges (table in the JSON). 90% emission photon-flux limits are 0.6–3.3 ×10⁻⁵ ph cm⁻² s⁻¹ (absorber-corrected).
+
+- Mistakes caught while building this, and fixed: (1) the continuum density was first divided by the summed widths of all four spectra' bins (4× too low); (2) obin bins spanning masked columns understated the density (RGS1 at 18.97 Å: 27.5 vs 61 counts/Å). Final densities match the per-channel model to <2% where no masks intervene.
+- No line is required at its rest wavelength (all ΔC < 6, local < 2.4σ).
+- **Watch list (local only, not detections):** Fe XVII absorption at **both** 15.01 Å (ΔC 3.4) and 17.05 Å (ΔC 4.7), plus the earlier RGS2-Persistent deficit at 16.76 Å (Fe XVII 16.78). Three lines of one ion all leaning to absorption is a pattern worth one targeted test: fit the Fe XVII lines together (one ion, one velocity), which costs few trials. Mg XII Lyα leans to emission (ΔC 5.4).
+- The limits are relative to the Persistent+Shallow continuum. For comparison with the 2019 detections (Buisson+2020: N VII, O VII, O VIII in emission), convert to the same EW convention and continuum state.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). Next: C5 upper limits on the §1 lines (injection into fakes); targeted searches at the §1 lines; pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Next: targeted Fe XVII absorption test; targeted windows at the §1 lines (±velocity); pn Fe K scan; scale simulations to 10⁴ before quoting anything above ~2.5σ.
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
