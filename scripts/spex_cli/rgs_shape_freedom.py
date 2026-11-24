@@ -457,6 +457,34 @@ def mode_simulate(M, nsim, seed, save_dir=None):
     (dest / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
 
 
+def profile_interval(M, t, pnull, n=None, dchi=LUL.DCHI):
+    """Best amplitude of template t and its interval (statistic + dchi, nuisance parameters profiled).
+    The negative end stops at the mu > 0 boundary. Returns (a_best, a_lo, a_hi, stat_best, lo_at_boundary)."""
+    n = M.n if n is None else n
+    P, tb = M.fit(n, L=t[None, :], p0=pnull)
+    a_best, t_best = float(P[0, 0]), float(tb[0])
+
+    def prof(a):                      # profiled statistic at fixed line amplitude a, minus the interval level
+        _, tt = M.fit(n, mu0=M.mu0 + a * t, p0=P[0, 1:])
+        return float(tt[0]) - (t_best + dchi)
+    step = max(abs(a_best), 1e-4)
+    hi = a_best + step
+    while prof(hi) < 0:
+        step *= 2
+        hi = a_best + step
+    a_hi = brentq(prof, a_best, hi, xtol=1e-7 * step)
+    with np.errstate(divide="ignore"):
+        a_min = np.max(np.where(t > 0, -M.mu0 / t, -np.inf)) * 0.98   # keep mu > 0 with room for the refit
+    step = max(abs(a_best), 1e-4)
+    lo = max(a_best - step, a_min)
+    while lo > a_min and prof(lo) < 0:
+        step *= 2
+        lo = max(a_best - step, a_min)
+    bound = prof(lo) < 0
+    a_lo = lo if bound else brentq(prof, lo, a_best, xtol=1e-7 * step)
+    return a_best, a_lo, a_hi, t_best, bool(bound)
+
+
 def mode_limits(M):
     """90% EW ranges (Delta C = 2.706, nuisance parameters profiled) at the plan section-1 lines."""
     S, n = M.S, M.n
@@ -471,27 +499,7 @@ def mode_limits(M):
             if t.max() <= 0:
                 continue
             cov, mA, _ = LUL.ew_factor(S, lam, v, t, M.inst_of_bin)
-            P, tb = M.fit(n, L=t[None, :], p0=pnull)
-            a_best, t_best = float(P[0, 0]), float(tb[0])
-
-            def prof(a):                      # profiled statistic at fixed line amplitude a, minus the 90% level
-                _, tt = M.fit(n, mu0=M.mu0 + a * t, p0=P[0, 1:])
-                return float(tt[0]) - (t_best + LUL.DCHI)
-            step = max(abs(a_best), 1e-4)
-            hi = a_best + step
-            while prof(hi) < 0:
-                step *= 2
-                hi = a_best + step
-            a_em = brentq(prof, a_best, hi, xtol=1e-7 * step)
-            with np.errstate(divide="ignore"):
-                a_min = np.max(np.where(t > 0, -M.mu0 / t, -np.inf)) * 0.98   # keep mu > 0 with room for the refit
-            step = max(abs(a_best), 1e-4)
-            lo = max(a_best - step, a_min)
-            while lo > a_min and prof(lo) < 0:
-                step *= 2
-                lo = max(a_best - step, a_min)
-            bound = prof(lo) < 0
-            a_abs = lo if bound else brentq(prof, lo, a_best, xtol=1e-7 * step)
+            a_best, a_abs, a_em, t_best, bound = profile_interval(M, t, pnull)
             o = old.get((name, v), {})
             rec = {"line": name, "lambda_A": lam, "fwhm_kms": v, "covered_by": "+".join(cov),
                    "best_ew_mA": a_best * mA, "dC_best": tnull - t_best,
