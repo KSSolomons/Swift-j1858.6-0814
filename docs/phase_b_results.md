@@ -331,9 +331,88 @@ Conclusions:
   - check every result with `--bkg eclipse` and `--bkg pooled`.
 - Version 1's frozen-shape scan and its 7.8 keV "feature" are superseded.
 
+## RGS with the continuum shape free within the pn constraint (2026-11-24)
+Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn Persistent for both intervals, so the shape uncertainty was not propagated. Now every fit refits **12 nuisance parameters** together with the line, on the data and on every fake:
+- the overall level and three instrument normalisations;
+- per interval (Persistent, Shallow): local N_H (free), bb kT, Γ and the bb/pow ratio.
+
+**pn prior** (`scripts/xspec_cli/pn_shape_prior.py`):
+- Source: the pn v2 W-stat likelihood (0.7–10 keV, own background, nuisance lines). Its Hessian gives a Gaussian prior on (kT, Γ, ln r) per interval, with N_H, level and nuisance lines marginalised. It stands in for a joint pn+RGS fit.
+- Check: it reproduces the XSPEC W (177.828).
+- 1σ, Persistent / Shallow: kT 0.017 / 0.015 keV, Γ 0.041 / 0.026, ln r 0.23 / 0.16. Within each interval Γ and ln r are correlated at −0.96.
+- Centring: Persistent sits at the SPEX pn fit (the RGS baseline). Shallow is offset by the pn differences: ΔkT +0.032, ΔΓ +0.032, Δln r −0.31.
+
+**Linear model, re-centred** (`scripts/spex_cli/rgs_shape_freedom.py`, modes `converge`, `validate`, `scan`, `simulate`, `limits`):
+- μ = μ₀ + Σ pₖ ∂μ/∂θₖ. Derivatives are central differences from SPEX channel dumps.
+- The expansion point is moved, per interval, to the fit without a line (Gauss–Newton with SPEX in the loop). It converged in 3 iterations; the shifts were < 0.01 step at the end.
+- The ratio is parametrised as x = r/r₀ − 1, which makes the bb term exactly linear. Using ln r was badly non-linear: ±6–8 in C at 1σ.
+- Validation:
+  - linear vs exact SPEX dumps: ≤ 0.15 in C per parameter at ±1σ, ≤ 0.8 at ±2σ;
+  - a kT × x cross term gives −3.0 / −0.9 at the joint (1, 1, −1, 1)σ corner;
+  - with nothing free, it reproduces the frozen scan exactly; fits from different starting points agree.
+- Posterior widths: the shape parameters are prior-dominated (0.5–1σ of the prior). N_H is ±1.4 / 1.0 ×10²⁰ cm⁻² once split by interval.
+- Effect of a line: a strong trial line moves the nuisance parameters by ≤ 0.9 step in N_H and ≤ 0.14 in shape, so the linearisation error on ΔC is ≲ 0.1.
+
+**Fit without a line:** C = 1229.3, plus 2.5 from the prior, against 1234.9 frozen. That is ΔC ≈ 3 for 8 extra parameters, so the data do not demand shape freedom. Pulls on the prior are all ≤ 1.1σ. N_H is 5.2 (Persistent) and 9.0 (Shallow) ×10²⁰ cm⁻², compared with 8.0 shared.
+
+**Result: continuum-shape freedom changes nothing.**
+- **Scan:** ΔC(free) − ΔC(frozen) has median +0.01 (5–95%: −0.1 to +0.25). The 25.86 Å broad emission goes from 15.29 to 15.39.
+- **EW limits** (`fast/shape/line_upper_limits.json`): they shift by ≲ 4 mÅ. N VII at 100 km/s is now −1 … +315 mÅ, so it is no longer weakly required. Fe XVII 17.05 is −104 … −19, and Mg XII is +10 … +56.
+- **Simulations:** parametric bootstrap. Truth is the fit without a line, RGS counts are Poisson, and the pn prior centre is redrawn from N(truth, pn covariance) in every fake.
+  - **Interim, n = 3 375; 10⁴ in progress.**
+  - Noise maximum, any width and either sign: 10.5 / 14.4 / 19.2 (50/90/99%). Frozen-shape simulations gave 10.2 / 13.7 / 18.2: slightly higher, as expected with more freedom.
+  - The 25.86 Å feature: p = 0.008 for the same width and sign (2.4σ), 0.022 for any width, **0.063 for the whole search (1.5σ)**. The frozen-shape value was 0.053. Without mask-edge positions: 0.12.
+  - Best absorption: 13.7 Å, p_whole ≥ 0.53.
+- A `--nh shared` variant (one N_H for both intervals, as in the frozen baseline) is available; not run.
+
+## Targeted velocity windows at the §1 lines (2026-11-24)
+`scripts/spex_cli/rgs_targeted_windows.py`, using the free-shape model above. Two tests, each with its own noise-only simulations (interim n = 3 375). Velocity is positive for redshift.
+
+**(a) Per-line windows:**
+- Each §1 RGS line over v = −3000 … +3000 km/s (100 km/s steps), FWHM 100 and 1000 km/s, one amplitude of either sign.
+- p_window: the same line and sign. p_set: the maximum over all 11 lines and both signs, which is the targeted search as a whole. The noise maximum for the set is 7.0 / 10.9 / 15.5 (50/90/99%).
+
+| line, sign | ΔC | v (km/s) | FWHM | EW (mÅ) | p_window | p_set |
+|---|---|---|---|---|---|---|
+| Mg XII Lyα em | 9.48 | +2800 | 100 | +41 | 0.005 (2.6σ) | **0.19** |
+| N VII Lyα em | 7.43 | −2700 | 100 | +160 | 0.034 | 0.43 |
+| Fe XVII 17.05 abs | 5.20 | −200 | 100 | −71 | 0.093 | 0.83 |
+| Fe XVII 15.01 abs | 4.56 | +700 | 1000 | −35 | 0.098 | 0.91 |
+| all others | ≤ 3.3 | | | | ≥ 0.22 | 1.0 |
+
+**(b) The 2019 set at a common velocity:**
+- Lines: N VII, O VII r/i/f and O VIII, each with its own amplitude.
+- Result: ΔC 12.8 (100 km/s, v = −2800) and 11.3 (1000 km/s, v = +700). **p = 0.23.** At v = 0: ΔC 7.7, p = 0.17. The fitted EWs have mixed signs.
+
+**No targeted line is significant.** The two strongest window maxima sit within 300 km/s of the window edge, at the wings of the search.
+
+## Comparison with the 2019 RGS lines and NICER Fe XXVI (2026-11-24)
+**2019 RGS** (`scripts/spex_cli/rgs_2019_comparison.py` → `fast/shape/comparison_2019.json`). The reference is Buisson et al. 2020 (MNRAS 498, 68), Table 1: combined 0831791201 + 0831791701, 90% credible intervals, photon fluxes.
+- 2019 values: N VII 9 (−4, +5), O VII 13 (−8, +9), O VIII 8 (−7, +10) ×10⁻⁶ ph cm⁻² s⁻¹, at v = +650 / +450 / +400 km/s. All unresolved (< 1600 km/s).
+- Test: the 2020 flux at the 2019 velocity and at rest, with the continuum free. Two measures: the profiled ΔC at the 2019 flux, and z = (F₂₀₁₉ − F₂₀₂₀)/√(σ₂₀₁₉² + σ₂₀₂₀²).
+
+| line (2019 velocity, 100 km/s) | 2020 flux, 90% (10⁻⁶) | 2019 | ΔC at 2019 flux | z |
+|---|---|---|---|---|
+| N VII Lyα | +11.2 [+1.8, +22.9] | 9 | 0.13 | −0.3 |
+| O VIII Lyα | +5.7 [−1.2, +13.6] | 8 | 0.24 | +0.4 |
+| O VII f | +13.3 [+1.2, +28.7] | 13 | 0.00 | 0.0 |
+| O VII r+i+f, equal | +5.8 [−12.9, +27.8] | 13 | 0.32 | +0.5 |
+| O VII r | −2.4 [−11.5, +9.7] | 13 | 4.14 | +1.7 |
+| O VII i | −9.5 [−17.2, +5.1] | 13 | 5.34 | +2.2 |
+
+- **The 2020 spectrum is consistent with the 2019 line emission at the same photon flux.** It is not sensitive enough to detect those lines on its own. FWHM 1000 km/s and v = 0 give the same picture.
+- The only tension arises if the 2019 O VII flux was all in r or i, as the high-density conclusion of Buisson et al. implies. In 2020 the forbidden line is the strongest O VII component. At ≤ 2.2σ local, this is a watch item, not a result.
+- Caveat: same-flux comparison. The 2019 state was L ~ 2×10³⁸ erg s⁻¹ with a bb-dominated soft band; the line emitter need not scale with the continuum.
+
+**NICER Fe XXVI** (Asai et al. 2024, PASJ; arXiv:2401.09664). Absorption EW 17 ± 5 eV and Fe XXV < 3 eV, from 35 ObsIDs on 2020 March 3–29. That range **includes this observation** (March 26).
+- Our pn v2 Fe XXVI EW (Persistent + Shallow): +1.2 eV at rest, 90% −13.6 … +15.8 (own background).
+- Tension with −17 ± 5, assuming ±5 is 1σ: **1.8σ** (own background), 1.1σ (eclipse), 2.0σ (pooled); 0.7–1.9σ over v = −5000 … 0 km/s.
+- Not a contradiction. NICER averages a month and may include dips, whereas our pn test excludes them. If NICER's error is 90%, the tension is ~2.5σ.
+- Natural next test: Fe K on the pn dip intervals.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). Next: add continuum-shape freedom (Γ, kT) to the RGS simulations; targeted windows at the §1 lines (±velocity); scale the RGS simulations to 10⁴ before quoting anything above ~2.5σ; compare with the NICER Fe XXVI detection (arXiv:2401.09664).
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). ~~Continuum-shape freedom in the RGS fits; targeted windows; 2019 and NICER comparisons~~ done 2026-11-24 (above). Next: finish the free-shape simulations to 10⁴ and the targeted ones to 6000 (resume with NEW seeds; saved in `~/swift_runs/`), then refresh the interim numbers; Fe K search on the pn dip intervals (NICER comparison); refresh the progress page.
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
