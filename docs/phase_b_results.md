@@ -359,30 +359,30 @@ Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn
 - **Scan:** ΔC(free) − ΔC(frozen) has median +0.01 (5–95%: −0.1 to +0.25). The 25.86 Å broad emission goes from 15.29 to 15.39.
 - **EW limits** (`fast/shape/line_upper_limits.json`): they shift by ≲ 4 mÅ. N VII at 100 km/s is now −1 … +315 mÅ, so it is no longer weakly required. Fe XVII 17.05 is −104 … −19, and Mg XII is +10 … +56.
 - **Simulations:** parametric bootstrap. Truth is the fit without a line, RGS counts are Poisson, and the pn prior centre is redrawn from N(truth, pn covariance) in every fake.
-  - **Interim, n = 3 375; 10⁴ in progress.**
-  - Noise maximum, any width and either sign: 10.5 / 14.4 / 19.2 (50/90/99%). Frozen-shape simulations gave 10.2 / 13.7 / 18.2: slightly higher, as expected with more freedom.
-  - The 25.86 Å feature: p = 0.008 for the same width and sign (2.4σ), 0.022 for any width, **0.063 for the whole search (1.5σ)**. The frozen-shape value was 0.053. Without mask-edge positions: 0.12.
-  - Best absorption: 13.7 Å, p_whole ≥ 0.53.
+  - **n = 10 008** (18 seeds; simulations run on the home disk and copied back).
+  - Noise maximum, any width and either sign: 10.5 / 14.3 / 19.0 (50/90/99%). Frozen-shape simulations gave 10.2 / 13.7 / 18.2: slightly higher, as expected with more freedom.
+  - The 25.86 Å feature: p = 0.009 ± 0.001 for the same width and sign (2.4σ), 0.024 for any width, **0.063 for the whole search (1.5σ)**. The frozen-shape value was 0.053. Without mask-edge positions: 0.12. Unresolved emission at the same place: p_whole 0.28.
+  - Best absorption: 13.7 Å, p_whole ≥ 0.53. **Final: no significant line, with the continuum shape free.**
 - A `--nh shared` variant (one N_H for both intervals, as in the frozen baseline) is available; not run.
 
 ## Targeted velocity windows at the §1 lines (2026-11-24)
-`scripts/spex_cli/rgs_targeted_windows.py`, using the free-shape model above. Two tests, each with its own noise-only simulations (interim n = 3 375). Velocity is positive for redshift.
+`scripts/spex_cli/rgs_targeted_windows.py`, using the free-shape model above. Two tests, each with its own noise-only simulations (n = 6 000). Velocity is positive for redshift.
 
 **(a) Per-line windows:**
 - Each §1 RGS line over v = −3000 … +3000 km/s (100 km/s steps), FWHM 100 and 1000 km/s, one amplitude of either sign.
-- p_window: the same line and sign. p_set: the maximum over all 11 lines and both signs, which is the targeted search as a whole. The noise maximum for the set is 7.0 / 10.9 / 15.5 (50/90/99%).
+- p_window: the same line and sign. p_set: the maximum over all 11 lines and both signs, which is the targeted search as a whole. The noise maximum for the set is 7.0 / 10.9 / 15.6 (50/90/99%).
 
 | line, sign | ΔC | v (km/s) | FWHM | EW (mÅ) | p_window | p_set |
 |---|---|---|---|---|---|---|
 | Mg XII Lyα em | 9.48 | +2800 | 100 | +41 | 0.005 (2.6σ) | **0.19** |
-| N VII Lyα em | 7.43 | −2700 | 100 | +160 | 0.034 | 0.43 |
-| Fe XVII 17.05 abs | 5.20 | −200 | 100 | −71 | 0.093 | 0.83 |
-| Fe XVII 15.01 abs | 4.56 | +700 | 1000 | −35 | 0.098 | 0.91 |
+| N VII Lyα em | 7.43 | −2700 | 100 | +160 | 0.032 | 0.43 |
+| Fe XVII 17.05 abs | 5.20 | −200 | 100 | −71 | 0.090 | 0.82 |
+| Fe XVII 15.01 abs | 4.56 | +700 | 1000 | −35 | 0.108 | 0.91 |
 | all others | ≤ 3.3 | | | | ≥ 0.22 | 1.0 |
 
 **(b) The 2019 set at a common velocity:**
 - Lines: N VII, O VII r/i/f and O VIII, each with its own amplitude.
-- Result: ΔC 12.8 (100 km/s, v = −2800) and 11.3 (1000 km/s, v = +700). **p = 0.23.** At v = 0: ΔC 7.7, p = 0.17. The fitted EWs have mixed signs.
+- Result: ΔC 12.8 (100 km/s, v = −2800) and 11.3 (1000 km/s, v = +700). **p = 0.23.** At v = 0: ΔC 7.7 / 7.8, p = 0.18 / 0.17 (100 / 1000 km/s). The fitted EWs have mixed signs.
 
 **No targeted line is significant.** The two strongest window maxima sit within 300 km/s of the window edge, at the wings of the search.
 
@@ -413,6 +413,6 @@ Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). ~~Continuum-shape freedom in the RGS fits; targeted windows; 2019 and NICER comparisons~~ done 2026-11-24 (above). Next: finish the free-shape simulations to 10⁴ and the targeted ones to 6000 (resume with NEW seeds; saved in `~/swift_runs/`), then refresh the interim numbers; Fe K search on the pn dip intervals (NICER comparison); refresh the progress page.
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). ~~Continuum-shape freedom in the RGS fits; targeted windows; 2019 and NICER comparisons~~ done 2026-11-24 (above). Simulations finished (10 008 free-shape, 6 000 targeted); progress page refreshed. Next: Fe K search on the pn dip intervals (NICER comparison); the 2019 observations through the same pipeline (line recovery check).
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).
