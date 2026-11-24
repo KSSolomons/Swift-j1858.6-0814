@@ -427,7 +427,9 @@ def mode_scan(M):
     (OUT / "scan_summary.json").write_text(json.dumps(summary, indent=1))
 
 
-def mode_simulate(M, nsim, seed):
+def mode_simulate(M, nsim, seed, save_dir=None):
+    dest = Path(save_dir) if save_dir else OUT     # e.g. on the home disk: the USB data drive can drop out
+    dest.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
     pnull, _ = null_fit(M)
     truth = M.mu0 + pnull @ M.Jm
@@ -451,8 +453,8 @@ def mode_simulate(M, nsim, seed):
         out.append(rec)
         if (i + 1) % 25 == 0:
             print(f"  seed {seed}: {i + 1} simulations", flush=True)
-            (OUT / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
-    (OUT / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
+            (dest / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
+    (dest / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
 
 
 def mode_limits(M):
@@ -509,6 +511,7 @@ def main():
     ap.add_argument("mode", choices=["converge", "validate", "scan", "simulate", "limits"])
     ap.add_argument("--nsim", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--save-dir", default=None, help="simulate: write the sims here instead (copy them to the output dir after)")
     ap.add_argument("--nh", choices=["split", "shared"], default="split",
                     help="N_H(loc) per interval (default) or one shared value as in the frozen baseline")
     args = ap.parse_args()
@@ -523,7 +526,7 @@ def main():
     M = Model(args.nh)
     print("nuisance parameters:", ", ".join(M.names))
     {"validate": lambda: mode_validate(M), "scan": lambda: mode_scan(M),
-     "simulate": lambda: mode_simulate(M, args.nsim, args.seed), "limits": lambda: mode_limits(M)}[args.mode]()
+     "simulate": lambda: mode_simulate(M, args.nsim, args.seed, args.save_dir), "limits": lambda: mode_limits(M)}[args.mode]()
 
 
 if __name__ == "__main__":

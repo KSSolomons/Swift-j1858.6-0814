@@ -128,7 +128,9 @@ def mode_data(M):
     (OUT / "data.json").write_text(json.dumps(out, indent=1))
 
 
-def mode_simulate(M, nsim, seed):
+def mode_simulate(M, nsim, seed, save_dir=None):
+    dest = Path(save_dir) if save_dir else OUT     # e.g. on the home disk: the USB data drive can drop out
+    dest.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(10_000 + seed)       # different streams from the blind-scan simulations
     win, joint, _ = bank(M)
@@ -143,8 +145,8 @@ def mode_simulate(M, nsim, seed):
         out.append(summarise(run_tests(M, n, p_, t_, pm, win, joint)))
         if (i + 1) % 25 == 0:
             print(f"  seed {seed}: {i + 1} simulations", flush=True)
-            (OUT / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
-    (OUT / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
+            (dest / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
+    (dest / f"sims_seed{seed}_n{nsim}.json").write_text(json.dumps(out))
 
 
 def pval(sim, obs):
@@ -188,12 +190,13 @@ def main():
     ap.add_argument("mode", choices=["data", "simulate", "significance"])
     ap.add_argument("--nsim", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--save-dir", default=None, help="simulate: write the sims here instead (copy them to the output dir after)")
     args = ap.parse_args()
     if args.mode == "significance":
         mode_significance()
         return
     M = R.Model("split")
-    {"data": lambda: mode_data(M), "simulate": lambda: mode_simulate(M, args.nsim, args.seed)}[args.mode]()
+    {"data": lambda: mode_data(M), "simulate": lambda: mode_simulate(M, args.nsim, args.seed, args.save_dir)}[args.mode]()
 
 
 if __name__ == "__main__":
