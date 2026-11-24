@@ -1,18 +1,112 @@
 #!/usr/bin/env python
-"""Build a single self-contained HTML progress page (Phases A-B) with every figure embedded.
+"""Build a single self-contained HTML progress page (Phases A-C) with every figure embedded.
 
 Output: products/0865600201/phase_b/progress_report.html (also published as a private claude.ai artifact).
-Re-run after regenerating figures (scripts/plots/make_phase_b_figures.py).
+Re-run after regenerating figures (scripts/plots/make_phase_b_figures.py, make_phase_c_figures.py) or simulations.
 """
 from __future__ import annotations
 
 import base64
 import html
+import json
+import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 P = REPO / "products" / "0865600201"
 OUT = P / "phase_b" / "progress_report.html"
+SH = P / "rgs" / "spex" / "joint_Persistent_Shallow" / "fast" / "shape"
+
+
+def pz(p):
+    """p-value (and Gaussian-equivalent sigma when positive) for a table cell."""
+    from statistics import NormalDist
+    z = NormalDist().inv_cdf(1 - p) if p < 0.5 else None
+    return f"{p:.3f} ({z:.1f}σ)" if z is not None and z > 0 else f"{p:.2f}"
+
+
+def sgn(x, fmt="+.0f"):
+    """Signed number with a typographic minus."""
+    return format(x, fmt).replace("-", "−")
+
+
+def phase_c_sections():
+    """Phase C sections added 2026-11-24. Simulation-calibrated numbers are read from the JSON products, so a rebuild
+    after more simulations updates them."""
+    gs = json.loads((SH / "global_significance.json").read_text())
+    tsig = json.loads((SH / "targeted" / "significance.json").read_text())
+    tdat = json.loads((SH / "targeted" / "data.json").read_text())
+    lim = {(r["line"], r["fwhm_kms"]): r for r in json.loads((SH / "line_upper_limits.json").read_text())}
+    cmp19 = json.loads((SH / "comparison_2019.json").read_text())
+    fek = json.loads((P / "pn" / "xspec" / "fek_freecont" / "inst_own" / "significance.json").read_text())
+    cand = {(c["set"], c["width"], c["sign"]): c for c in gs["candidates"]}
+    c3 = cand[("all positions", 3000, "em")]
+    c3e = cand[("mask-edge positions excluded", 3000, "em")]
+    c1 = cand[("all positions", 100, "em")]
+    ca = max((c for c in gs["candidates"] if c["set"] == "all positions" and c["sign"] == "abs"), key=lambda c: c["dC"])
+    s = []
+    nsim, ntg = gs["n_sims"], tsig["n_sims"]
+
+    s.append(f"""<section id="fek"><header><div class="eyebrow">Phase C · pn</div><h2>Fe K with pn: no Fe XXV or Fe XXVI absorption</h2>
+<p>Persistent and Shallow, 0.7–10 keV, W-stat. Each interval has its own continuum, refitted with every trial line, and 10⁴ simulations calibrate the result. Extending to 10 keV exposed a background problem: the background columns at the CCD edge carry more instrumental Ni/Cu/Zn line emission than the source columns, so subtracting them faked "absorption lines" at 7.8–8.4 keV. Six nuisance Gaussians at the instrumental energies absorb this, and every result is repeated with two other backgrounds.</p></header>
+<div class="tbl"><table><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>
+<tr><td>Fe XXV + Fe XXVI absorption, one velocity (−5000…+1000 km/s)</td><td class="num">ΔW {fek["targeted"]["dW"]:.2f}, p = {fek["targeted"]["p"][0]:.2f}</td></tr>
+<tr><td>Strongest emission, blind 5.5–7.3 keV</td><td class="num">ΔW {fek["blind"]["0.1_em"]["dW"]:.1f} at {fek["blind"]["0.1_em"]["E_keV"]:.2f} keV, p(whole) = {fek["blind"]["0.1_em"]["p_whole"][0]:.2f}</td></tr>
+<tr><td>90% EW limits, absorption (worst case over backgrounds and velocities)</td><td class="num">Fe XXV &gt; −23 eV, Fe XXVI &gt; −26 eV</td></tr>
+</tbody></table></div>
+<p class="note">NICER (Asai et al. 2024) measured Fe XXVI absorption with EW 17 ± 5 eV over 2020 March 3–29, a range that includes this observation. Our pn value at rest is +1 eV (90%: −14…+16): a 1.1–2.0σ difference depending on the background, not a contradiction. NICER's month-long average may include dips; this test excludes them. Next: Fe K in the pn dip intervals.</p>
+</section>""")
+
+    s.append(f"""<section id="shape"><header><div class="eyebrow">Phase C · robustness</div><h2>RGS with the continuum shape free: nothing changes</h2>
+<p>The blind scan had frozen the continuum shape at the pn Persistent fit. Now every fit, with or without a line and on data and simulations alike, also refits N<sub>H</sub>, bb temperature, Γ and the bb/pow ratio for each interval, within the uncertainties pn allows (a Gaussian prior from the pn likelihood), plus the level and instrument normalisations: 12 nuisance parameters in all. The model is linearised around the best fit with derivatives from SPEX, re-centred until converged, and checked against exact SPEX models.</p></header>
+<div class="tbl"><table><thead><tr><th>Quantity</th><th>Shape frozen</th><th>Shape free</th></tr></thead><tbody>
+<tr><td>C of the fit without a line</td><td class="num">1234.9</td><td class="num">1229.3 (+2.5 prior)</td></tr>
+<tr><td>Change in scan ΔC (median, 5–95%)</td><td class="num">–</td><td class="num">+0.01 (−0.1…+0.25)</td></tr>
+<tr><td>Broad emission 25.86 Å: ΔC</td><td class="num">15.3</td><td class="num">{c3["dC"]:.1f}</td></tr>
+<tr><td>… p (same width, sign)</td><td class="num">0.007 (2.5σ)</td><td class="num">{pz(c3["p_same"][0])}</td></tr>
+<tr><td>… p (whole search)</td><td class="num">0.053 (1.6σ)</td><td class="num">{pz(c3["p_whole"][0])}</td></tr>
+<tr><td>… p (whole search), mask-edge positions excluded</td><td class="num">0.091 (1.3σ)</td><td class="num">{pz(c3e["p_whole"][0])}</td></tr>
+<tr><td>Unresolved emission 25.88 Å, p (whole search)</td><td class="num">0.24</td><td class="num">{pz(c1["p_whole"][0])}</td></tr>
+<tr><td>Best absorption ({ca["lambda_A"]:.2f} Å), p (whole search)</td><td class="num">0.50</td><td class="num">{pz(ca["p_whole"][0])}</td></tr>
+<tr><td>N VII Lyα 90% EW range (unresolved)</td><td class="num">+5 … +318 mÅ</td><td class="num">{sgn(lim[("N VII Lya", 100)]["ew90_absorption_mA"])} … {sgn(lim[("N VII Lya", 100)]["ew90_emission_mA"])} mÅ</td></tr>
+</tbody></table></div>
+<p class="note">{nsim} noise-only simulations, in which the pn constraint is redrawn in every fake as well. The data do not ask for a different shape (ΔC ≈ 3 for 8 extra parameters), and every equivalent-width limit moves by ≲ 4 mÅ.</p>
+</section>""")
+
+    rows = sorted(tsig["windows"], key=lambda w: -w["dC"])[:4]
+    best = {r["line"]: r for r in tdat["lines"]}
+    tr = []
+    for w in rows:
+        line, sg = w["key"].split("|")
+        b = best[line][sg]
+        tr.append(f'<tr><td>{html.escape(line.replace("Lya", "Lyα"))} {"emission" if sg == "em" else "absorption"}</td><td class="num">{w["dC"]:.1f}</td>'
+                  f'<td class="num">{sgn(b["v_kms"], "+d")}</td><td class="num">{pz(w["p_window"]["p"])}</td><td class="num">{pz(w["p_set"]["p"])}</td></tr>')
+    jm = tsig["joint"]["joint|max"]
+    s.append(f"""<section id="targeted"><header><div class="eyebrow">Phase C · targeted</div><h2>Target lines with a velocity shift: nothing significant</h2>
+<p>Each target line is allowed a shift of up to ±3000 km/s (FWHM 100 and 1000 km/s, emission or absorption), with the continuum shape free. The 2019 lines (N VII, O VII triplet, O VIII) are also fitted together at one common velocity. {ntg} simulations calibrate both tests.</p></header>""")
+    s.append(img("phase_b/figures/rgs_targeted_windows.png", "targeted velocity windows",
+                 "Signed ΔC against velocity for each target line (emission up). Dashed lines: the value that noise alone exceeds in 1% of simulations for that line's window. Only Mg XII rises above it, at the edge of its window, which is where noise most often peaks. Last panel: the five 2019 lines fitted together at one velocity, far below its own 1% noise level."))
+    s.append(f"""<div class="tbl"><table><thead><tr><th>Strongest window maxima</th><th>ΔC</th><th>v (km/s)</th><th>p (this window)</th><th>p (all target lines)</th></tr></thead><tbody>
+{"".join(tr)}
+<tr><td>2019 set at one velocity (5 lines)</td><td class="num">{jm["dC"]:.1f}</td><td class="num">–</td><td class="num">{pz(jm["p"])}</td><td class="num">–</td></tr>
+</tbody></table></div>
+<p class="note">"p (all target lines)" counts every line and both signs as one search, the fair comparison for whichever window happens to peak highest.</p>
+</section>""")
+
+    o7 = {r["line"]: r for r in cmp19 if r["fwhm_kms"] == 100 and r["v_kms"] != 0}
+    s.append(f"""<section id="epochs"><header><div class="eyebrow">Phase C · comparison</div><h2>The 2019 emission lines are consistent with 2020</h2>
+<p>Buisson et al. (2020) found N VII, O VII and O VIII emission in the 2019 RGS data. At the 2019 velocities, the 2020 spectrum gives the same photon fluxes within the errors. It is not sensitive enough to detect the lines on its own.</p></header>""")
+    s.append(img("phase_b/figures/comparison_2019.png", "2019 vs 2020 line fluxes",
+                 f"Line photon fluxes with 90% intervals: 2020 (this observation, continuum shape free) against 2019. z is the difference in units of the combined error. The only tension, at most {max(r['tension_z'] for r in o7.values()):.1f}σ before counting trials, arises if the 2019 O VII flux was all in the intercombination or resonance line, as the 2019 high-density result implies. In 2020 the forbidden line is the strongest O VII component."))
+    s.append("</section>")
+    return s
+
+
+def git_head():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return "?"
 
 
 def img(rel, alt, caption):
@@ -88,10 +182,10 @@ def build():
     s.append("""<div class="wrap">
 <header>
   <div class="eyebrow">XMM-Newton ObsID 0865600201 · EPIC-pn timing + RGS</div>
-  <h1>Swift J1858.6−0814: data checks, continuum and dips</h1>
-  <p>Where the line-search project stands after Phases A and B: what the data look like, how the continuum and the dips were modelled, and which problems were found and fixed on the way.</p>
-  <div class="meta">Status 2026-11-23 · branch cleanup/workspace-tidy · latest commit 8cfeb43 · full numbers in docs/phase_a_results.md and docs/phase_b_results.md</div>
-  <nav aria-label="Sections"><a href="#findings">Key findings</a><a href="#timeline">Light curve</a><a href="#phase-a">Data checks</a><a href="#continuum">Continuum</a><a href="#dips">Dips (pn)</a><a href="#rgs">Dips (RGS)</a><a href="#scan">Line search</a><a href="#statistic">Fit statistic</a><a href="#next">Next</a></nav>
+  <h1>Swift J1858.6−0814: data checks, continuum, dips and line search</h1>
+  <p>Where the line-search project stands: what the data look like, how the continuum and the dips were modelled, which problems were found and fixed on the way, and what the line searches show.</p>
+  <div class="meta">Status 2026-11-24 · branch cleanup/workspace-tidy · latest commit """ + git_head() + """ · full numbers in docs/phase_a_results.md and docs/phase_b_results.md</div>
+  <nav aria-label="Sections"><a href="#findings">Key findings</a><a href="#timeline">Light curve</a><a href="#phase-a">Data checks</a><a href="#continuum">Continuum</a><a href="#dips">Dips (pn)</a><a href="#rgs">Dips (RGS)</a><a href="#scan">Line search</a><a href="#fek">Fe K</a><a href="#shape">Robustness</a><a href="#targeted">Targeted</a><a href="#epochs">2019 vs 2020</a><a href="#statistic">Fit statistic</a><a href="#next">Next</a></nav>
 </header>""")
 
     s.append("""<section id="findings"><header><h2>Key findings so far</h2></header>
@@ -101,6 +195,8 @@ def build():
   <div class="finding"><b>The ionised absorber is not robust</b><span>It is needed only in the mixed Dipping average (log ξ ≈ 1.2–1.45). In the low-flux slice it is neutral; in the high-flux slice it is absent.</span></div>
   <div class="finding"><b>“Shallow” is the persistent state, 4% brighter</b><span>Same column as Persistent, no extra absorption, and twice Persistent's RGS counts. Combining the two triples the RGS data for the line search.</span></div>
   <div class="finding"><b>pn continuum carries over to RGS</b><span>Freezing the pn continuum (and the pn dip absorbers) fits all RGS intervals, with no broad soft-band trend (slope −0.03 ± 0.04 per 10 Å).</span></div>
+  <div class="finding"><b>No significant narrow line yet</b><span>Neither the blind RGS scan, nor the target lines with velocity shifts, nor Fe XXV/XXVI in pn show anything beyond what noise produces. Freeing the continuum shape changes none of this.</span></div>
+  <div class="finding"><b>Consistent with 2019 and with NICER</b><span>The 2019 N VII, O VII and O VIII emission fluxes fit the 2020 RGS spectrum; NICER's Fe XXVI absorption is 1–2σ above the pn value, which excludes dips.</span></div>
   <div class="finding"><b>SPEX C-stat was inflated for pn</b><span>The timing-mode background is scaled up 7.08×, and C-stat ignores its noise. W-stat agrees between SPEX and XSPEC. pn now uses W-stat.</span></div>
 </div></section>""")
 
@@ -193,6 +289,8 @@ def build():
 <p class="note">Checks behind these numbers: the fast simulation code reproduces the SPEX scan (ΔC to ~0.01), noise-only ΔC at a fixed wavelength follows χ²₁ exactly, the fake spectra match the data's goodness of fit, and injected lines are recovered at the expected strength. Along the way, SPEX's neutral absorber was found to produce negative flux at the O I 23.5 Å line core; this affects only a few RGS1 bins there.</p>
 </section>""")
 
+    s += phase_c_sections()
+
     s.append("""<section id="statistic"><header><div class="eyebrow">Phase B · method</div><h2>Fit statistic: why pn now uses W-stat</h2>
 <p>SPEX C-stat was 25–100 higher than XSPEC for the same models. Swapping continua between the codes changed nothing; the cause is the statistic.</p></header>
 <div class="tbl"><table><thead><tr><th>Fit</th><th>SPEX C-stat</th><th>SPEX W-stat</th><th>XSPEC W-stat</th></tr></thead><tbody>
@@ -205,10 +303,10 @@ def build():
 
     s.append("""<section id="next"><header><h2>What is next</h2></header>
 <ul>
-<li>pn Fe K scan for Fe XXV/XXVI absorption (NICER saw Fe XXVI in absorption).</li><li>Targeted windows (±velocity) at the other target lines; compare the limits with the 2019 detections (Buisson et al. 2020); 10⁴ simulations before quoting anything above ~2.5σ.</li>
+<li>Fe K in the pn dip intervals, where an ionised absorber would show Fe XXVI most strongly (the NICER comparison).</li>
+<li>The 2019 observations (0831791201, 0831791701), already reprocessed: run the same pipeline to recover the Buisson et al. lines as a check of the method, and compare the continuum states.</li>
 <li>1σ errors for the B1 table; alternative continuum (disc blackbody + Comptonisation) for comparison.</li>
-<li>Simulation refinements: refit N<sub>H</sub> per fake and resample the background (both currently make p-values slightly optimistic).</li>
-<li>Later: the 2019 observations (0831791201, 0831791701), already reprocessed, for line recovery checks.</li>
+<li>Simulation refinement: resample the RGS background in the fakes (it is treated as known, which makes p-values slightly optimistic). N<sub>H</sub> and the continuum shape are now refitted in every fake.</li>
 </ul></section>
 </div>""")
     OUT.write_text("\n".join(s))
