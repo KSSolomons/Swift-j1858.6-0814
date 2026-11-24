@@ -102,7 +102,7 @@ class Setup:
                 binid[(c[:, 0] >= a) & (c[:, 0] < z)] = j
             R, eg1, eg2 = read_res(spex / f"{inst}_{iv}_spex.res")
             self.parts.append(dict(name=f"{inst} {iv}", idx=idx, binid=binid, nbin=len(b), n=n_tot[idx], b=bkg[idx],
-                                   mu=mu_src, exp=float(np.median(exp)), insnorm=insn.get(k + 1, 1.0),
+                                   mu=mu_src, fac=fac, exp=float(np.median(exp)), insnorm=insn.get(k + 1, 1.0),
                                    R=R[:, idx], eg1=eg1, eg2=eg2, srcchk=float(np.max(np.abs(src_chk))),
                                    area_g=np.asarray(R.sum(axis=1)).ravel(),   # all channels, masks ignored
                                    chan_lam=c[:, 0], chan_w=2 * c[:, 1]))

@@ -32,6 +32,30 @@ LINES = [("N VII Lya", 24.78), ("O VII r", 21.60), ("O VII i", 21.80), ("O VII f
 DCHI = 2.706
 
 
+def ew_factor(S, lam, v, t, inst_of_bin):
+    """EW (mA) per unit line amplitude for the template t (one row of S.templates) at lam, width v.
+
+    EW = line flux / continuum flux density, made mask-independent:
+     - continuum counts per A from the per-channel source model in USED channels within +-0.1 A,
+     - line counts per unit amplitude from the UNMASKED response (all channels),
+     summed over the instruments that see the line core (both scale with area x exposure x norm).
+    Returns (instruments covering the line, mA per unit amplitude, continuum counts per A)."""
+    core = t > 0.2 * t.max()
+    cov = sorted({S.parts[k]["name"].split()[0].upper() for k in np.unique(inst_of_bin[core])})
+    cont_per_A, line_counts_per_A = 0.0, 0.0
+    for k, p in enumerate(S.parts):
+        if not np.any(core & (inst_of_bin == k)):
+            continue
+        near = np.abs(p["chan_lam"] - lam) < 0.1
+        cont_per_A += p["mu"][near].sum() / p["chan_w"][near].sum()
+        e0 = F.HC / lam
+        sig = max(e0 * v / F.C_KMS / 2.3548, 1e-9)
+        frac = F.ndtr((p["eg2"] - e0) / sig) - F.ndtr((p["eg1"] - e0) / sig)
+        tr = np.interp(0.5 * (p["eg1"] + p["eg2"]), S.t_e, S.t_val)
+        line_counts_per_A += np.sum(frac * tr * p["area_g"]) * p["exp"] * p["insnorm"]
+    return cov, line_counts_per_A / cont_per_A * 1e3, cont_per_A
+
+
 def main():
     S = F.Setup()
     J = F.REPO / "products" / "0865600201" / "rgs" / "spex" / "joint_Persistent_Shallow"
@@ -49,24 +73,8 @@ def main():
             t = S.templates([lam], v)[0]
             if t.max() <= 0:
                 continue
-            core = t > 0.2 * t.max()
-            cov = sorted({S.parts[k]["name"].split()[0].upper() for k in np.unique(inst_of_bin[core])})
-            # EW = line flux / continuum flux density, made mask-independent:
-            #  - continuum counts per A from the per-channel source model in USED channels within +-0.1 A,
-            #  - line counts per unit amplitude from the UNMASKED response (all channels),
-            #  summed over the instruments that see the line (both scale with area x exposure x norm).
-            cont_per_A, line_counts_per_A = 0.0, 0.0
-            for k, p in enumerate(S.parts):
-                if not np.any(core & (inst_of_bin == k)):
-                    continue
-                near = np.abs(p["chan_lam"] - lam) < 0.1
-                cont_per_A += p["mu"][near].sum() / p["chan_w"][near].sum()
-                e0 = F.HC / lam
-                sig = max(e0 * v / F.C_KMS / 2.3548, 1e-9)
-                frac = F.ndtr((p["eg2"] - e0) / sig) - F.ndtr((p["eg1"] - e0) / sig)
-                tr = np.interp(0.5 * (p["eg1"] + p["eg2"]), S.t_e, S.t_val)
-                line_counts_per_A += np.sum(frac * tr * p["area_g"]) * p["exp"] * p["insnorm"]
-            ew = lambda a: a * line_counts_per_A / cont_per_A * 1e3  # noqa: E731  (mA)
+            cov, mA_per_amp, cont_per_A = ew_factor(S, lam, v, t, inst_of_bin)
+            ew = lambda a: a * mA_per_amp  # noqa: E731  (mA)
             a_best, c_best = F.fit_norms(n, mu0, t[None, :])
             a_best, c_best = float(a_best[0]), float(c_best[0])
             cfun = lambda a: F.cstat(n, mu0 + a * t) - (c_best + DCHI)  # noqa: E731

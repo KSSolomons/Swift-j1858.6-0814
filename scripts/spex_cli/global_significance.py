@@ -5,11 +5,13 @@ For each real-data peak (fast scan CSVs, identical to the SPEX scan within <0.1 
 23.5 A line), p_global = fraction of noise-only simulations whose MAXIMUM Delta C reaches the observed value, for:
   (a) the same width and sign;  (b) the same sign, any of the three widths;  (c) any width, either sign
   (most conservative: the whole search as done). Each with and without mask-edge positions.
+`--sub shape` reads the free-continuum-shape scans and simulations (rgs_shape_freedom.py) from fast/shape/.
 Binomial 1-sigma uncertainty on p and the Gaussian-equivalent significance (two-sided convention: p = 2*(1-Phi(z))
 is NOT used; we quote one-sided z = Phi^-1(1-p), the usual convention for line searches) are reported.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -20,11 +22,12 @@ from scipy.stats import norm
 REPO = Path(__file__).resolve().parents[2]
 J = REPO / "products" / "0865600201" / "rgs" / "spex" / "joint_Persistent_Shallow"
 WIDTHS = (100, 1000, 3000)
+D = J / "fast"          # set from --sub in main()
 
 
 def load_sims():
     sims = []
-    for f in sorted((J / "fast").glob("sims_seed*_n*.json")):
+    for f in sorted(D.glob("sims_seed*_n*.json")):
         if "seed99" in f.name:
             continue
         sims += json.loads(f.read_text())
@@ -35,7 +38,7 @@ def real_scan():
     edge = {round(float(r["lambda_A"]), 3): int(r["near_mask_edge"]) for r in csv.DictReader(open(J / "scan" / "scan_100kms.csv"))}
     out = {}
     for v in WIDTHS:
-        d = np.genfromtxt(J / "fast" / f"fast_scan_{v}kms.csv", delimiter=",", names=True)
+        d = np.genfromtxt(D / f"fast_scan_{v}kms.csv", delimiter=",", names=True)
         out[v] = [(float(l), float(dc), "em" if a > 0 else "abs", edge.get(round(float(l), 3), 0))
                   for l, dc, a in zip(d["lambda_A"], d["dC"], d["amp"])]
     return out
@@ -51,6 +54,10 @@ def pval(maxima, obs):
 
 
 def main():
+    global D
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--sub", default="", help="sub-directory of fast/ with the scans and simulations (e.g. shape)")
+    D = J / "fast" / ap.parse_args().sub
     sims = load_sims()
     real = real_scan()
     n = len(sims)
@@ -86,7 +93,7 @@ def main():
                 res["candidates"].append({"set": label, "width": v, "sign": sg, "lambda_A": lam, "dC": dc, "edge": e,
                                           "p_same": pa[:3], "p_anywidth": pb[:3], "p_whole": pc[:3]})
         print()
-    (J / "fast" / "global_significance.json").write_text(json.dumps(res, indent=1))
+    (D / "global_significance.json").write_text(json.dumps(res, indent=1))
 
 
 if __name__ == "__main__":
