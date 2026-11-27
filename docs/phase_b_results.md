@@ -410,6 +410,38 @@ Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn
 - Not a contradiction. NICER averages a month and may include dips, whereas our pn test excludes them. If NICER's error is 90%, the tension is ~2.5σ.
 - Natural next test: Fe K on the pn dip intervals.
 
+## Line-recovery check: the 2019 observations through the same pipeline (2026-11-27)
+`scripts/spex_cli/rgs_2019_check.py` (modes stage → fit → dumps → validate → scan → simulate → significance → lines). Workspace `products/2019_joint/rgs/spex/joint_O1201_O1701/`. Results page: https://claude.ai/artifact/9aeUu5cNGbQxCmgQ9rp8bk (figures: `scripts/plots/make_2019_check_figures.py`, `make_interval_figure.py`).
+- **Data.** 0831791201 (2019-03-23, 58.1 ks) and 0831791701 (2019-04-13, 44.9 ks); ObsIDs confirmed in the XSA. Whole observations, no flare filtering, as Buisson et al. 2020 (arXiv:2007.14407). `03b_extract_rgs_time_spectra.sh` with `RGS_INTERVALS=Full`, smoothed background (tests pass), A3 masks (`a3_rgs_mask.py` now globs the rgsproc names; the source-list id is 003 in 2019), SPEX port. RGS1+2 order 1, 7–28 Å, obin, C-stat. Buisson et al. also used order 2 and fitted lines on a local ±2 Å power law (MCMC, free width and velocity).
+- **The 2019 source is ~5× fainter in the RGS than in 2020**, and 75–85% of the counts above 19 Å are background.
+- **Continuum (RGS only; no pn prior).** Galactic N_H 1.83×10²¹ fixed; local absorber; one model for both observations, free normalisation per spectrum. bb alone: C 1317 vs 1106 ± 48. Partial covering or a free Galactic column don't help (both drive the absorption to zero). **Adopted: bb + pow**, kT 0.36 (+0.03/−0.02) keV, Γ 4.3 ± 0.8, C 1247 vs 1102 ± 48 (+3.0σ). The long-wavelength residuals are narrow (O VII 21.5–22.0 Å +4.7σ, N VII 24.5–25.0 Å +3.9σ): mostly the lines themselves.
+- **Validation.** Fast C = SPEX C (1246.95); line ΔC within 0.1 of SPEX at 14 test points. `fast_line_scan.Setup` now takes `inst=[(rgs, interval), ...]` (2020 C unchanged).
+- **Blind scan: the two highest peaks in 7–28 Å are Buisson et al.'s lines.** O VII i at 21.83 Å, ΔC 51; N VII at 24.84 Å (+700 km/s), ΔC 42. 6 000 noise-only simulations: 99% of noise maxima < 18.9, so **p < 2×10⁻⁴ (> 3.6σ, simulation-limited)** for both. Both are flagged near a mask edge; per spectrum: O VII i is strongest in 0831791701 RGS1 (ΔC 38, no mask within 0.1 Å), N VII mostly in 0831791701 RGS2 (ΔC 31). O VIII: ΔC 9.9, blind p 0.57, ~3σ as a targeted line.
+
+| line (2019 velocity, FWHM 100) | 2019 here | Buisson 2019 | 2020 (P+S) | z(2019−2020) |
+|---|---|---|---|---|
+| N VII Lyα | 15.9 [10.9, 21.6] | 9 (−4/+5) | 11.2 [1.8, 22.9] | +0.6 |
+| O VIII Lyα | 5.2 [2.3, 8.4] | 8 (−7/+10) | 5.7 [−1.2, 13.6] | −0.1 |
+| O VII r | 8.0 [2.4, 14.9] | – | −2.4 [−11.5, 9.7] | +1.3 |
+| **O VII i** | **29.4 [20.6, 39.4]** | – | **−9.5 [−17.2, 5.1]** | **+3.7** |
+| O VII f | 1.7 [−3.2, 8.2] | – | 13.3 [1.2, 28.7] | −1.4 |
+| O VII r+i+f | 31.0 [20.7, 42.5] | 13 (−8/+9) | 5.8 [−12.9, 27.8] | +1.7 |
+
+Fluxes in 10⁻⁶ ph cm⁻² s⁻¹, absorber-corrected, 90%. Buisson et al. give one O VII value without naming the triplet member.
+- **Sensitivity.** A 10⁻⁵ ph cm⁻² s⁻¹ unresolved line gives ~6× more ΔC in 2019 than in 2020 (N VII 25 vs 4.2; O VIII 44 vs 5.8; O VII i 11 vs 1.5). The 2019 fluxes would give ΔC ≈ 11 (N VII), 1.6 (O VIII) and 13 (O VII i) in the 2020 P+S spectrum.
+- **Conclusions.** (1) The method recovers the 2019 lines blind. (2) The 2020 non-detections of N VII and O VIII are a sensitivity limit: same flux both years. (3) O VII changed: in 2019 almost all in i (f/i ≈ 0.06, G ≈ 4: dense, photoionised; Buisson n_e > 4×10¹⁰ cm⁻³), in 2020 i absent and f leaning positive. The total O VII flux changed by only 1.7σ; the triplet ratio changed.
+- **Caveats.** Fixed line width and velocity (narrower errors than Buisson's); the same absorber correction assumed in both years (T ≈ 0.5–0.6 at the lines); 2019 continuum +3σ; simulations refit only the normalisations.
+
+## 2020 lines interval by interval: Persistent, Shallow, Dipping (2026-11-27)
+`scripts/spex_cli/rgs_intervals_2020.py` (modes stage → check → lines → scan → simulate → significance). Output `products/0865600201/rgs/spex/intervals/`; dip baseline staged as `joint_Dipping/` from `Dipping/absorber/pnM2` (pn M2 absorber frozen; fast C = SPEX C 495.31; absorbed line templates within 0.05 in ΔC of SPEX). The previous 2020 results used Persistent + Shallow only (49 of 85 ks); the 2019 spectra above are unfiltered.
+- **Subsets:** P, S, D, PS, PSD. In the dip spectrum the line is either absorbed by the dip absorber (variant abs: compact emitter, T 0.30–0.36 at the lines) or not (variant unabs: extended emitter, the P/S T of 0.58–0.71).
+- **The dips show no line.** N VII in the dips −2 [−8, 8] (unabs) / −3 [−13, 13] (abs); O VIII −1 [−6, 6] / −1 [−11, 11]; O VII i 6 [−7, 29] / 10 [−13, 52]. Adding the dips lowers the joint fluxes (N VII 11 → 5–8).
+- **An extended N VII emitter at the 2019 flux is excluded at ~3σ:** outside the dip absorber it would have given ΔC ≈ 11 in the dips alone. Either the emitter is covered by the dip absorber, or N VII faded.
+- **Geometry not distinguishable:** abs and unabs fits differ by |ΔC| < 1.4 for every line.
+- **Single-interval hints, none significant.** Persistent: N VII at rest +35 [13, 65] (ΔC 8.4), O VIII (ΔC 4.5), O VII r in absorption at the boundary (ΔC 6). Shallow: O VII f +20 [5, 41] (ΔC 5). Dips: O VII i at rest (ΔC ≈ 4). A shared flux fits P, S and D for every line (lowest p 0.03 of 140 combinations).
+- **Blind scans: nothing significant.** 1 050 noise-only simulations, each fake (all six spectra) scanned in every subset. Best peaks, global p: P 10.22 Å abs ΔC 14.8, 0.07; S 7.74 Å em 15.1 (edge), 0.07; D 19.60 Å abs 10.8 (edge), 0.46; PS 25.86 Å em 15.3 (edge), 0.07 (matches the 10 000-sim 0.063); PSD_abs 19.62 Å abs 14.0, 0.12; PSD_unabs 19.60 Å abs 16.1 (edge), 0.03 (~0.2 after the seven subsets).
+- **Next:** split 2019 into dip and non-dip states (needs 2019 pn light-curve intervals); O VII triplet with free velocity and width plus order 2; Phase D photoionisation of both epochs.
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
