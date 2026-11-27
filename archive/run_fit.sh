@@ -25,7 +25,7 @@ UseBestFitParams="false"  # Set to "true" to use best-fit parameters
 PARAMS="./scripts/spex_cli/best_fit_params.json" # Path to best-fit parameters file
 
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 if [ "$INST" = "pn" ]; then
     RANGE_FLAGS="--pn-energy-min $EMIN --pn-energy-max $EMAX"

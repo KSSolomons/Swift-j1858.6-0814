@@ -1,6 +1,0 @@
-{
-    "python.defaultInterpreterPath": "/python",
-    "files.exclude": {
-        "**/*.dum": true
-    }
-}

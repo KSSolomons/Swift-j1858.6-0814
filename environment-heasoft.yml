@@ -1,4 +1,4 @@
-# XSPEC / PyXspec + FTOOLS, plus what the notebooks and xspec_blind_search need.
+# XSPEC / PyXspec + FTOOLS, for the reduction notebooks, scripts/xspec_cli and archive/xspec_blind_search.
 #   mamba env create -f environment-heasoft.yml
 #   conda activate henv
 #   ftgetmodeldata zxipcf latest   # HEASoft >= 6.37: fetch data for table models (zxipcf only here; "all" = 22 GB)

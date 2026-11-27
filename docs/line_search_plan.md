@@ -162,7 +162,7 @@ Scanning several intervals and several line widths raises these numbers further.
 
 ## 6. Tooling changes needed
 
-- Make **PyXspec (`scripts/xspec_blind_search/`) the single engine for the blind search and Monte Carlo**, since Python makes simulation and parallelisation easy. Add:
+- Make **PyXspec (`scripts/xspec_blind_search/`, now `archive/xspec_blind_search/`) the single engine for the blind search and Monte Carlo**, since Python makes simulation and parallelisation easy. Add:
   - optimal binning
   - masks
   - multiple line widths

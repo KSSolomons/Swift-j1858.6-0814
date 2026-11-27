@@ -63,3 +63,6 @@ attic/
 
 # === Claude Code personal settings ===
 .claude/settings.local.json
+
+# === Editor settings ===
+.vscode/

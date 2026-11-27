@@ -166,12 +166,12 @@ multiple threads are used. It is **strongly recommended** to use 1 thread for RG
 
 ## Helper Script
 
-The repository root contains `run_fit.sh`, which wraps the workflow with 
+`archive/run_fit.sh` (superseded), which wraps the workflow with 
 sensible defaults for this project:
 
 ```bash
-# Edit run_fit.sh to set MULTI_SECTOR="true" and RGS_REGIONS="1,3"
-./run_fit.sh
+# Edit archive/run_fit.sh to set MULTI_SECTOR="true" and RGS_REGIONS="1,3"
+./archive/run_fit.sh
 ```
 
 ## Output locations
