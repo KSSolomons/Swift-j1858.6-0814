@@ -18,7 +18,8 @@
 #    The flux states go to rgs/flux_resolved/{LowFlux,HighFlux} (names the analysis tools expect).
 #    Replaces 04b_extract_rgs_flux_resolved.sh and the hand-typed TIME expressions, which were
 #    applied in barycentric time to TT event lists (~75-81 s offset). See docs/phase_a_results.md.
-INTERVALS=(Full Persistent Shallow Dipping Eclipse Dipping_LowFlux Dipping_HighFlux)
+# Override with e.g. RGS_INTERVALS="Full" (space-separated) for observations without interval GTIs.
+read -r -a INTERVALS <<< "${RGS_INTERVALS:-Full Persistent Shallow Dipping Eclipse Dipping_LowFlux Dipping_HighFlux}"
 GTI_DIR="${PROJECT_ROOT}/products/${OBSID}/gti"
 
 # 2. GROUPING SETTINGS

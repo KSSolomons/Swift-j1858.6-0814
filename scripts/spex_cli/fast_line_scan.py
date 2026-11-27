@@ -69,7 +69,9 @@ def read_res(path):
 class Setup:
     """Binned data, baseline model and response for the joint Persistent+Shallow RGS fit."""
 
-    def __init__(self, obsid="0865600201", joint="joint_Persistent_Shallow"):
+    def __init__(self, obsid="0865600201", joint="joint_Persistent_Shallow", inst=None):
+        """inst: [(rgs, interval), ...] in SPEX instrument order (default: the 2020 Persistent+Shallow set)."""
+        inst = INST if inst is None else inst
         spex = REPO / "products" / obsid / "rgs" / "spex"
         jdir = spex / joint
         chan = read_adum(jdir / "fast" / "chan.qdp")
@@ -77,8 +79,8 @@ class Setup:
         stdout = (jdir / "baseline" / "stdout.txt").read_text()
         insn = {int(i): float(v) for i, v in re.findall(r"Instrument\s+(\d+) region\s+1 has norm\s+([-0-9.E+]+)", stdout)}
         self.parts = []
-        for k, (inst, iv) in enumerate(INST):
-            s = fits.open(spex / f"{inst}_{iv}_spex.spo")["SPEX_SPECTRUM"].data
+        for k, (rgs, iv) in enumerate(inst):
+            s = fits.open(spex / f"{rgs}_{iv}_spex.spo")["SPEX_SPECTRUM"].data
             lam = HC / (0.5 * (s["Lower_Energy"] + s["Upper_Energy"]))
             exp = s["Exposure_Time"]
             n_tot = np.round((s["Source_Rate"] + s["Back_Rate"]) * exp)
@@ -90,7 +92,7 @@ class Setup:
             alt = np.clip(idx - 1, 0, len(lam) - 1)
             idx = np.where(np.abs(lam[alt] - c[:, 0]) < np.abs(lam[idx] - c[:, 0]), alt, idx)
             if np.max(np.abs(lam[idx] - c[:, 0])) > 1e-3:
-                raise RuntimeError(f"channel match failed for {inst} {iv}")
+                raise RuntimeError(f"channel match failed for {rgs} {iv}")
             fac = bkg[idx] / c[:, 7]                      # dump units -> counts, per channel
             mu_src = c[:, 6] * fac
             src_chk = c[:, 3] * fac - (n_tot[idx] - bkg[idx])
@@ -100,8 +102,8 @@ class Setup:
             binid = np.full(len(idx), -1)
             for j, (a, z) in enumerate(zip(lo, hi)):
                 binid[(c[:, 0] >= a) & (c[:, 0] < z)] = j
-            R, eg1, eg2 = read_res(spex / f"{inst}_{iv}_spex.res")
-            self.parts.append(dict(name=f"{inst} {iv}", idx=idx, binid=binid, nbin=len(b), n=n_tot[idx], b=bkg[idx],
+            R, eg1, eg2 = read_res(spex / f"{rgs}_{iv}_spex.res")
+            self.parts.append(dict(name=f"{rgs} {iv}", idx=idx, binid=binid, nbin=len(b), n=n_tot[idx], b=bkg[idx],
                                    mu=mu_src, fac=fac, exp=float(np.median(exp)), insnorm=insn.get(k + 1, 1.0),
                                    R=R[:, idx], eg1=eg1, eg2=eg2, srcchk=float(np.max(np.abs(src_chk))),
                                    area_g=np.asarray(R.sum(axis=1)).ravel(),   # all channels, masks ignored

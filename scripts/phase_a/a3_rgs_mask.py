@@ -103,7 +103,8 @@ def ranges_from_bits(lam_lo, lam_hi, flag):
 def build(rgs_dir, inst, order, out):
     tag = f"rgs{inst}_o{order}"
     stems = {1: "R1S004", 2: "R2S005"}
-    rmf = rgs_dir / f"P0865600201{stems[inst]}RSPMAT{order}001.FIT"
+    # rgsproc products of the whole observation (source-list id differs per ObsID: 001, 003, ...)
+    rmf = sorted(rgs_dir.glob(f"P*{stems[inst]}RSPMAT{order}0*.FIT"))[0]
     ch, lam_lo, lam_hi, area = channel_area(rmf)
     lam_c = 0.5 * (lam_lo + lam_hi)
     order_idx = np.argsort(lam_c)
@@ -111,7 +112,7 @@ def build(rgs_dir, inst, order, out):
 
     quality = np.zeros(len(ch), int)
     used = []
-    full_spec = rgs_dir / f"P0865600201{stems[inst]}SRSPEC{order}001.FIT"
+    full_spec = sorted(rgs_dir.glob(f"P*{stems[inst]}SRSPEC{order}0*.FIT"))[0]
     specs = [full_spec] + [rgs_dir / d / f"rgs{inst}_src_o{order}_{Path(d).name}.fits" for d in INTERVAL_DIRS]
     for s in specs:
         if s.exists():
