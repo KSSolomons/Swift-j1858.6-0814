@@ -13,7 +13,8 @@ Different from 2020 (there is no pn continuum prior here): continuum fitted in R
 Galactic hot (HI4PI 1.83e21, frozen) x local hot (N_H free) x bb (kT, norm free); one model shared by both
 observations, a free normalisation for every spectrum but the first (RGS2/RGS1 and the 701/201 flux ratio).
 No flare filtering (Buisson et al. used none; the background shows one small RGS2 flare, ~3% of 201).
-Different from Buisson et al.: order 1 only (they also used order 2), smoothed background, obin binning, masks.
+Different from Buisson et al.: order 1 by default (they also used order 2; --orders 12 adds it, in its own workspace
+joint_O1201_O1701_o12), smoothed background, obin binning, masks.
 
 Workspace: products/2019_joint/rgs/spex/ (spectra rgs{1,2}_O{1201,1701}_spex) and joint_O1201_O1701/.
 
@@ -48,10 +49,22 @@ import fast_line_scan as F  # noqa: E402
 
 REPO = F.REPO
 OBS = [("0831791201", "O1201"), ("0831791701", "O1701")]
-INST = [("rgs1", "O1201"), ("rgs2", "O1201"), ("rgs1", "O1701"), ("rgs2", "O1701")]
+INST_O1 = [("rgs1", "O1201"), ("rgs2", "O1201"), ("rgs1", "O1701"), ("rgs2", "O1701")]
+INST = INST_O1
 WS = "2019_joint"
 SPEX_DIR = REPO / "products" / WS / "rgs" / "spex"
 J = SPEX_DIR / "joint_O1201_O1701"
+
+
+def configure(orders):
+    """--orders 12: append RGS order 2 (spectra rgs{1,2}o2_O*_spex, after the four order-1 spectra) and work in
+    joint_O1201_O1701_o12. Order 2 covers ~7-19 A only (O VIII, Ne, Mg, Fe XVII; not O VII or N VII)."""
+    global INST, J
+    if orders == "12":
+        INST = INST_O1 + [(r + "o2", t) for r, t in INST_O1]
+        J = SPEX_DIR / "joint_O1201_O1701_o12"
+    else:
+        INST, J = INST_O1, SPEX_DIR / "joint_O1201_O1701"
 GAL_NH = 0.00183          # 1e28 m^-2 = 1.83e21 cm^-2 (HI4PI), as 2020
 LAM_MIN, LAM_MAX = 7.0, 28.0
 WIDTHS = (100, 1000, 3000)
@@ -94,6 +107,14 @@ def stage():
             m = re.match(r"ign ins (\d+) (.*)", ln)
             if m:
                 mask.append(f"ign ins {2 * k + int(m.group(1))} {m.group(2)}")
+        if len(INST) > len(INST_O1):          # order 2: files from port_to_spex.py --orders 2 --out-base .../o2/
+            for inst in ("rgs1", "rgs2"):
+                for ext in ("spo", "res"):
+                    shutil.copyfile(src / "o2" / f"{inst}_Full_spex.{ext}", SPEX_DIR / f"{inst}o2_{tag}_spex.{ext}")
+            for ln in (src / "rgs_mask_ignore_o2.com").read_text().splitlines():
+                m = re.match(r"ign ins (\d+) (.*)", ln)
+                if m:
+                    mask.append(f"ign ins {len(INST_O1) + 2 * k + int(m.group(1))} {m.group(2)}")
     (J / "baseline").mkdir(parents=True, exist_ok=True)
     (J / "baseline" / "mask.com").write_text("\n".join(mask) + "\n")
     json.dump({"obs": OBS, "instrument_order": INST}, open(SPEX_DIR / "staging.json", "w"), indent=1)
@@ -487,7 +508,9 @@ def main():
     ap.add_argument("--level-err", type=float, default=0.03)
     ap.add_argument("--save-dir")
     ap.add_argument("--points", default="18.97,21.60,22.10,24.78,24.84,12.13,9.17")
+    ap.add_argument("--orders", choices=["1", "12"], default="1", help="12: add RGS order 2 (own workspace)")
     a = ap.parse_args()
+    configure(a.orders)
     if a.mode == "stage":
         stage()
     elif a.mode == "fit":

@@ -246,7 +246,7 @@ RGS net counts, 7–28 Å, RGS1+2: Persistent 4 550, **Shallow 9 280**, Dipping 
 | Mg XI r | 9.17 | 1+2 | −9 | 0.6 | −28 … +11 |
 | Mg XII Lyα | 8.42 | 1+2 | +30 | 5.4 | +9 … +53 |
 
-1000 km/s widths give nearly the same ranges (table in the JSON). 90% emission photon-flux limits are 0.6–3.3 ×10⁻⁵ ph cm⁻² s⁻¹ (absorber-corrected).
+1000 km/s widths give nearly the same ranges (table in the JSON). 90% emission photon-flux limits are 0.6–3.3 ×10⁻⁵ ph cm⁻² s⁻¹ (absorber-corrected). **Superseded 2026-12-08: 0.8–15 ×10⁻⁵; see Correction (2026-12-08).**
 
 - Mistakes caught while building this, and fixed: (1) the continuum density was first divided by the summed widths of all four spectra' bins (4× too low); (2) obin bins spanning masked columns understated the density (RGS1 at 18.97 Å: 27.5 vs 61 counts/Å). Final densities match the per-channel model to <2% where no masks intervene.
 - No line is required at its rest wavelength (all ΔC < 6, local < 2.4σ).
@@ -400,6 +400,7 @@ Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn
 | O VII r | −2.4 [−11.5, +9.7] | 13 | 4.14 | +1.7 |
 | O VII i | −9.5 [−17.2, +5.1] | 13 | 5.34 | +2.2 |
 
+- **Superseded 2026-12-08:** Buisson's fluxes are observed (not absorber-corrected) and the 2020 fluxes here used a wrong transmission; see Correction (2026-12-08) for the like-for-like table.
 - **The 2020 spectrum is consistent with the 2019 line emission at the same photon flux.** It is not sensitive enough to detect those lines on its own. FWHM 1000 km/s and v = 0 give the same picture.
 - The only tension arises if the 2019 O VII flux was all in r or i, as the high-density conclusion of Buisson et al. implies. In 2020 the forbidden line is the strongest O VII component. At ≤ 2.2σ local, this is a watch item, not a result.
 - Caveat: same-flux comparison. The 2019 state was L ~ 2×10³⁸ erg s⁻¹ with a bb-dominated soft band; the line emitter need not scale with the continuum.
@@ -427,24 +428,223 @@ Until now the RGS scan froze the continuum shape (bb kT, Γ, bb/pow ratio) at pn
 | O VII f | 1.7 [−3.2, 8.2] | – | 13.3 [1.2, 28.7] | −1.4 |
 | O VII r+i+f | 31.0 [20.7, 42.5] | 13 (−8/+9) | 5.8 [−12.9, 27.8] | +1.7 |
 
-Fluxes in 10⁻⁶ ph cm⁻² s⁻¹, absorber-corrected, 90%. Buisson et al. give one O VII value without naming the triplet member.
+Fluxes in 10⁻⁶ ph cm⁻² s⁻¹, absorber-corrected, 90%. Buisson et al. give one O VII value without naming the triplet member. **Superseded 2026-12-08: these fluxes used a wrong transmission (too low by ×2–4.6); corrected table and z in Correction (2026-12-08).**
 - **Sensitivity.** A 10⁻⁵ ph cm⁻² s⁻¹ unresolved line gives ~6× more ΔC in 2019 than in 2020 (N VII 25 vs 4.2; O VIII 44 vs 5.8; O VII i 11 vs 1.5). The 2019 fluxes would give ΔC ≈ 11 (N VII), 1.6 (O VIII) and 13 (O VII i) in the 2020 P+S spectrum.
-- **Conclusions.** (1) The method recovers the 2019 lines blind. (2) The 2020 non-detections of N VII and O VIII are a sensitivity limit: same flux both years. (3) O VII changed: in 2019 almost all in i (f/i ≈ 0.06, G ≈ 4: dense, photoionised; Buisson n_e > 4×10¹⁰ cm⁻³), in 2020 i absent and f leaning positive. The total O VII flux changed by only 1.7σ; the triplet ratio changed.
+- **Conclusions.** (1) The method recovers the 2019 lines blind. (2) The 2020 non-detections of N VII and O VIII are a sensitivity limit: same flux both years. (3) O VII changed: in 2019 almost all in i (f/i ≈ 0.06, G ≈ 4: dense, photoionised; Buisson n_e > 4×10¹⁰ cm⁻³), in 2020 i absent and f leaning positive. The total O VII flux changed by only 1.7σ; the triplet ratio changed. **Revised 2026-12-07 (next section): with the velocity free, the change in O VII i is 2.4–2.7σ, not 3.7σ.**
 - **Caveats.** Fixed line width and velocity (narrower errors than Buisson's); the same absorber correction assumed in both years (T ≈ 0.5–0.6 at the lines); 2019 continuum +3σ; simulations refit only the normalisations.
 
 ## 2020 lines interval by interval: Persistent, Shallow, Dipping (2026-11-27)
 `scripts/spex_cli/rgs_intervals_2020.py` (modes stage → check → lines → scan → simulate → significance). Output `products/0865600201/rgs/spex/intervals/`; dip baseline staged as `joint_Dipping/` from `Dipping/absorber/pnM2` (pn M2 absorber frozen; fast C = SPEX C 495.31; absorbed line templates within 0.05 in ΔC of SPEX). The previous 2020 results used Persistent + Shallow only (49 of 85 ks); the 2019 spectra above are unfiltered.
 - **Subsets:** P, S, D, PS, PSD. In the dip spectrum the line is either absorbed by the dip absorber (variant abs: compact emitter, T 0.30–0.36 at the lines) or not (variant unabs: extended emitter, the P/S T of 0.58–0.71).
 - **The dips show no line.** N VII in the dips −2 [−8, 8] (unabs) / −3 [−13, 13] (abs); O VIII −1 [−6, 6] / −1 [−11, 11]; O VII i 6 [−7, 29] / 10 [−13, 52]. Adding the dips lowers the joint fluxes (N VII 11 → 5–8).
-- **An extended N VII emitter at the 2019 flux is excluded at ~3σ:** outside the dip absorber it would have given ΔC ≈ 11 in the dips alone. Either the emitter is covered by the dip absorber, or N VII faded.
+- **Superseded 2026-12-08 (now ~1.7σ, not excluded; see Correction).** An extended N VII emitter at the 2019 flux is excluded at ~3σ: outside the dip absorber it would have given ΔC ≈ 11 in the dips alone. Either the emitter is covered by the dip absorber, or N VII faded.
 - **Geometry not distinguishable:** abs and unabs fits differ by |ΔC| < 1.4 for every line.
 - **Single-interval hints, none significant.** Persistent: N VII at rest +35 [13, 65] (ΔC 8.4), O VIII (ΔC 4.5), O VII r in absorption at the boundary (ΔC 6). Shallow: O VII f +20 [5, 41] (ΔC 5). Dips: O VII i at rest (ΔC ≈ 4). A shared flux fits P, S and D for every line (lowest p 0.03 of 140 combinations).
 - **Blind scans: nothing significant.** 1 050 noise-only simulations, each fake (all six spectra) scanned in every subset. Best peaks, global p: P 10.22 Å abs ΔC 14.8, 0.07; S 7.74 Å em 15.1 (edge), 0.07; D 19.60 Å abs 10.8 (edge), 0.46; PS 25.86 Å em 15.3 (edge), 0.07 (matches the 10 000-sim 0.063); PSD_abs 19.62 Å abs 14.0, 0.12; PSD_unabs 19.60 Å abs 16.1 (edge), 0.03 (~0.2 after the seven subsets).
 - **Next:** split 2019 into dip and non-dip states (needs 2019 pn light-curve intervals); O VII triplet with free velocity and width plus order 2; Phase D photoionisation of both epochs.
 
+## O VII triplet with the velocity free: the change is 2.4–2.7σ, not 3.7σ (2026-12-07)
+`scripts/spex_cli/o7_triplet_check.py` (modes coverage, vscan, lrtest) → `products/2019_joint/rgs/spex/joint_O1201_O1701/fast/o7_triplet_check.json`. Frozen continua (the fast setups of both years; shape freedom moves 2020 line fluxes by < 4 mÅ). It reproduces the table above at +450 km/s: 2020 i −9.8 [−17.2, +4.5], 2019 +28.3, z 3.7.
+
+**Coverage.** Only RGS1 sees O VII; RGS2 CCD 4 is dead. In 2020 RGS1 has a dead column at **21.78–21.83 Å**, on O VII i: 21.800 Å at rest, 21.833 Å at +450 km/s. In 2019, 0831791201 has one at 21.79–21.82 Å; 0831791701 has none. Counts per 10⁻⁵ ph cm⁻² s⁻¹ (FWHM 100 km/s):
+
+| | i at −600 | at 0 | at +450 | at +900 | r | f |
+|---|---|---|---|---|---|---|
+| 2020 RGS1 Persistent + Shallow | 7.2 | 4.9 | 5.8 | 7.5 | 8.7 | 7.9 |
+| 2019 RGS1 0831791201 + 0831791701 | 20.7 | 18.7 | 19.3 | 20.6 | 22.1 | 20.2 |
+
+So in 2020 the column removes up to ~35% of the i line's counts (at rest; ~25% at +450 km/s), and the sensitivity changes with velocity.
+
+**The 2020 i flux depends on the assumed velocity.** r and f are free; FWHM 100 km/s; 90% intervals:
+
+| v (km/s) | i at (Å) | 2020 i | 2019 i | z |
+|---|---|---|---|---|
+| −600 | 21.756 | +7.7 [−3.4, +22.3] | +18.3 [+10.9, +27.0] | 1.1 |
+| 0 | 21.800 | +7.9 [−9.7, +32.3] | +28.9 [+19.7, +39.5] | 1.3 |
+| +150 | 21.811 | −1.1 [−18.4, +23.0] | +30.2 [+20.9, +40.8] | 2.0 |
+| +300 | 21.822 | −8.6 [−20.0, +10.9] | +29.7 [+20.6, +40.2] | 2.9 |
+| +450 | 21.833 | −9.8 [−17.2, +4.5] | +28.3 [+19.5, +38.3] | 3.7 |
+| +600 | 21.844 | −9.8 [−15.9, +1.7] | +26.6 [+18.2, +36.2] | 4.2 |
+| +900 | 21.865 | −10.9 [−17.7, −0.4] | +23.7 [+15.9, +32.7] | 4.4 |
+
+Over 0.05 Å, less than one RGS resolution element, the 2020 flux goes from +8 to −10. The swing happens as the line crosses the dead column; redward of it the 2020 spectrum stays low. The 2019 data alone fix the triplet velocity only to **+100 … +600 km/s** (90%; best +300). Buisson et al. give +450 (−1250, +1700). The +450 km/s used above sits in the steep part of this curve.
+
+**Likelihood-ratio test, velocity profiled.** Joint data vector [2020 P+S, 2019 joint]. r and f free in each year. H1: i free in each year; H0: one i flux for both years. ΔC = C(H0) − C(H1), each minimised over velocity (−1500 … +1500 km/s, 50 km/s steps); p from χ²(1).
+
+| FWHM | velocity | H1 best | ΔC | p | σ (2-sided) |
+|---|---|---|---|---|---|
+| 100 | common to both years | +350 (i₂₀₂₀ −9.4, i₂₀₁₉ +29.4) | 5.92 | 0.015 | 2.4 |
+| 1000 | common | +450 | 7.50 | 0.006 | 2.7 |
+| 100 | separate per year | 2020 +800, 2019 +300 | 3.06 | 0.080 | 1.7 |
+| 1000 | separate | 2020 +800, 2019 +400 | 4.34 | 0.037 | 2.1 |
+
+**Superseded 2026-12-08: with the corrected transmission the LR test gives 1.7–1.9σ (common velocity) and 1.1–1.2σ (separate); see Correction.** **Conclusion.** The O VII i line seen in 2019 is not detected in 2020, and the 2019 flux is disfavoured at **2.4–2.7σ** if the emitter keeps its velocity, or 1.7–2.1σ if not. That makes it a hint, not a result. The 3.7σ quoted above came from fixing the velocity at +450 km/s, which also places the 2020 line on the edge of an RGS1 dead column.
+
+Not included: the RGS wavelength-scale uncertainty (~5–10 mÅ, i.e. 70–140 km/s, between epochs), which would widen the velocity range further, and order 2, which does not help (see the next section): it stops at ~19 Å (`phase_a/a3/rgs*_o2_mask.csv`), so it covers O VIII and Ne/Mg but not O VII or N VII.
+
+## RGS order 2: what it adds below 19 Å (2026-12-07)
+
+Orders 1 + 2 fitted jointly, with a free norm per spectrum and the continuum frozen as for order 1.
+- **2019:** `rgs_2019_check.py --orders 12`, workspace `joint_O1201_O1701_o12`.
+- **2020:** `rgs_joint_fit.py --orders 12 --dumps`, workspace `joint_Persistent_Shallow_o12`, Persistent + Shallow.
+- **Line comparison:** `rgs_order2_lines.py`, output in `products/2019_joint/rgs/spex/order2_lines.json`.
+- **Checks:**
+  - With order 1 alone, the modified scripts reproduce the old batch, mask and dumps exactly.
+  - The fast scan matches SPEX: worst |ΔC| difference 0.02 in 2019, identical baseline C in 2020.
+- **Global p (2019):** 6 000 noise-only simulations of the order 1 + 2 data, using the same blind scan. Their maximum ΔC (any width or sign) has percentiles 10.4 / 14.2 / 19.3 (50 / 90 / 99%).
+
+Fluxes are in 10⁻⁶ ph cm⁻² s⁻¹ with 90% intervals.
+
+**2019, 13.53 Å emission.** This is the only line that changes substantially. The feature becomes much stronger: local ΔC goes from about 12 (order 1) to 23–24 (orders 1 + 2).
+
+| FWHM (km/s) | peak | ΔC | p (same width and sign) | p (whole search) |
+|---|---|---|---|---|
+| 100 | 13.54 Å | 23.4 | 5×10⁻⁴ (3.3σ) | 1.7×10⁻³ (2.9σ) |
+| 1000 | 13.54 Å | 24.4 | 3×10⁻⁴ (3.4σ) | 7×10⁻⁴ (3.2σ) |
+| 3000 | 13.54 Å | 24.2 | 3×10⁻⁴ (3.4σ) | 8×10⁻⁴ (3.1σ) |
+
+- **Where the signal comes from:** mostly RGS2 order 1 in O1201 (ΔC 14), RGS1 order 2 in O1201 (8) and RGS2 order 2 in O1701 (8–10).
+- **Consistency across spectra:** the per-spectrum fluxes are consistent with one line (χ² ≈ 10 for 7 dof).
+- **Identification is ambiguous:**
+  - Ne IX i (13.553 Å) at −450 km/s. The Ne IX triplet with a free common velocity gives ΔC 26.4 at −450 km/s, with r / i / f = +1.1 / +5.9 / +2.0.
+  - Fe XIX 13.525 Å at about +150 km/s.
+  - The O VII lines are at +300 km/s, which favours neither.
+- **Comparison:** the 2019 N VII and O VII i lines are much stronger: p < 2×10⁻⁴ for every simulated width, with ΔC 42–56.
+
+**2019, other lines.**
+- O VIII Lyα: ΔC 11.8–13.6, flux 6.1 [3.0, 9.6] at rest, FWHM 100. Global p 0.04 at its own width, 0.13–0.31 across the whole search, so a hint.
+- Mg XII: ΔC 10.
+- Fe XVII 15.01 Å absorption: ΔC 7.
+
+**2020.**
+- Fe XVII 17.05 Å absorption strengthens from ΔC 4.7 (order 1) to 8.2–9.1, with flux −13 [−18.6, −6.0]. Fe XVII 15.01 Å stays at −5.3 [−10.6, +0.6], so the 17.05/15.01 ratio is still inconsistent with Fe XVII (same as the earlier Fe XVII test).
+- Two order-1 hints vanish with order 2, so treat them as order-1 artefacts:
+  - Ne IX f absorption: ΔC 6–8 → 0.8.
+  - Mg XII: ΔC 5.4 → 3.0.
+- O VIII 5.7 [−1.3, +13.6] agrees with 2019 (6.1 [3.0, 9.6]).
+- Ne IX i is −1.9 [−8.6, +5.6] in 2020 against +6.6 [4.0, 9.4] in 2019, a difference of z ≈ 1.8.
+- Blind-scan peaks below 19.3 Å are at 8.36 Å (emission, ΔC 9.7) and 17.06 Å (absorption, 8.9). Both are below the median order-1 noise maximum (about 10).
+
+**Calibration notes.**
+- 2019: the O1701/O1201 norm ratio is 1.70 in order 1 but 1.33 in order 2. One shared model doesn't fit both wavebands exactly; the free norm per spectrum absorbs this.
+- 2020: the RGS2 order-2 Persistent norm is 0.86, also absorbed by its free norm.
+
+**Conclusion.** Order 2 adds one candidate in 2019 at 13.53 Å, about 3σ after the look-elsewhere correction, either Ne IX i or Fe XIX. It also removes two 2020 order-1 artefacts. It changes nothing about O VII or N VII, which order 2 does not cover.
+
+## pn Fe K in the dips (Dipping_HighFlux + Dipping_LowFlux) (2026-12-07)
+
+`xspec_cli/pn_fek_dips.py`, output in `products/0865600201/pn/xspec/fek_dips/<variant>/`. This uses the v2 machinery: numpy W-stat, the continuum refitted in every fit and every fake, and instrumental-line nuisance terms.
+- **Band:** 2–10 keV.
+- **Model, per interval:** TBabs(Galactic) × TBpcf(N_H, f = 1) × (bbodyrad + powerlaw + line). N_H, kT, bb norm, Γ and pow norm are free per interval. The line has one photon flux for both intervals.
+- **EW:** relative to the exposure-weighted absorbed continuum.
+
+**Covering fraction fixed at 1.**
+- Above 2 keV a free covering fraction runs to its limit: 0.99997 for HighFlux and 0.993 for LowFlux. Partial covering only matters for the soft flux that leaks through below 2 keV.
+- At the limit, the covering-fraction derivative is wrong, because XSPEC refuses the +step. The N_H–f degeneracy then sends the linearised continuum to unphysical values (f = 6.5, Γ = −7), and the line ΔW no longer matches XSPEC.
+- With f fixed at 1 (`--pcf` frees it), the fast fits match full non-linear XSPEC fits:
+  - The baseline W is identical: 116.72.
+  - Line norms agree within 2%, and ΔW within 0.03 (own background). Example: 6.70 keV, 2.78 vs 2.76.
+
+**Fitting note.** The LowFlux fit has two continuum solutions:
+- a cool blackbody (0.22 keV) plus a Γ ≈ 1.9 power law, found with the own and pooled backgrounds;
+- a hot blackbody (1.4 keV) with a negligible power law, found with the eclipse background and the 3 keV start.
+
+In the second solution the power-law parameters are unconstrained. The fit statistic and line ΔW are unaffected, but the EW now uses the XSPEC best-fit continuum, not the linearised one.
+
+**Results.** Nothing is significant.
+
+| background | blind max ΔW, absorption | p (whole search) | targeted Fe XXV + XXVI ΔW | p | Fe XXV EW at rest (90%) | Fe XXVI EW at rest (90%) |
+|---|---|---|---|---|---|---|
+| own | 3.6 (6.70 keV, σ 0.1) | 0.58 | 3.8 | 0.22 | −19.5 [−39.0, −0.3] | −11.5 [−33.5, +10.1] |
+| eclipse | 6.9 (6.70 keV, σ 0.1) | 0.14 | 6.9 | 0.049 | −28.5 [−48.5, −8.7] | −11.0 [−33.5, +11.2] |
+| pooled | 6.3 (6.75 keV, σ 0.1) | 0.18 | 7.0 | 0.049 | −25.9 [−43.5, −8.0] | −12.7 [−32.2, +7.2] |
+
+- **Simulations:** 10 000 per background choice.
+- **Strongest peak overall:** with the own background it is emission at 6.25 keV (ΔW 3.8, p = 0.52).
+- **Systematics, own background:**
+  - Without the nuisance lines: Fe XXV −15.4 [−34.1, +3.0], Fe XXVI −7.0 [−27.5, +13.3].
+  - Band starting at 3 keV: Fe XXV −17.7 [−39.0, +3.7], Fe XXVI −2.5 [−25.3, +19.9].
+
+**Comparison with NICER** (Asai et al. 2024: Fe XXVI −17 ± 5 eV, Fe XXV < 3 eV):
+- **Fe XXVI:** the dips allow NICER's value: −11.5 [−33.5, +10.1] eV. The dip data are about twice as uncertain as the Persistent + Shallow limits, so they neither confirm nor exclude it.
+- **Fe XXV:** a weak hint of absorption in the dips, with best EWs of −20 to −29 eV. Zero is excluded at 90% with every background choice, but not without the nuisance lines or with the 3 keV band. Its significance is low:
+  - p = 0.14–0.58 for the whole search;
+  - p = 0.05 for the targeted pair, eclipse and pooled backgrounds only.
+  
+  If real, it would disagree with NICER's Fe XXV < 3 eV. But NICER averages a whole month, whereas this measures the dips alone.
+
+**Conclusion.** No Fe XXV or XXVI absorption is detected in the dips. The earlier Persistent + Shallow result therefore doesn't come from excluding the dips; the dips just don't constrain NICER's Fe XXVI line.
+
+## Correction (2026-12-08): absorber transmission was wrong, so every absorber-corrected photon flux was too low
+
+**The bug.** A SPEX `plot adum` dump of a *model* (`plot type model`) writes the flux column as **log₁₀**(ph m⁻² s⁻¹ keV⁻¹), whatever `plot ux` and `plot uy` say. SPEX silently ignores `plot uy pa`. This was tested with a power law of known flux: the column is 3.917 at 12.33 Å, against an expected log₁₀ 3.92 per keV. Data and count dumps are linear; they were validated against SPEX C before.
+- `fast_line_scan.Setup` built the absorber transmission T(E) as `abs/unabs` of these dumps, which is a ratio of logarithms. It should be `10**(abs − unabs)`. That is now fixed.
+- The old T was too high, so the line templates had too many counts per unit flux and every absorber-corrected flux came out too low. The "negative absorbed flux at O I 23.5 Å" noted in Phase C2 was simply a negative log value.
+
+**Independent check against SPEX.** The fast-code amplitude was compared with the SPEX scan's own fitted Gaussian norm at 10 wavelengths, 8.4–24.8 Å (2020 P+S, FWHM 100 km/s).
+- With the corrected T the ratio is constant to ±1% (max/min 1.02): 49.5 m⁻² per 10⁴⁴ ph s⁻¹, which is 1/(4πd²) at 13.0 kpc.
+- With the old T the ratio drifted by a factor of 4.1 from Mg XII down to N VII.
+- The earlier validation compared only ΔC, which does not depend on the template normalisation, so it could not catch this.
+
+**Transmission at the lines (new / old):**
+
+| | N VII | O VII i | O VIII | Ne X |
+|---|---|---|---|---|
+| 2019 (joint, o1) | 0.25 / 0.58 | 0.24 / 0.50 | 0.39 / 0.62 | 0.70 / 0.81 |
+| 2020 Persistent + Shallow | 0.14 / 0.61 | 0.13 / 0.58 | 0.25 / 0.71 | 0.60 / 0.88 |
+
+**Unchanged:** every ΔC, local significance, simulation and global p-value. Also unchanged are all EWs and EW limits (C5, shape-freedom limits, the Fe XVII test and the targeted windows), because the EW is measured against the same absorbed continuum. All of these were rerun and agree to the printed digit. The detections and non-detections stand.
+
+**Changed:** every absorber-corrected photon flux, by T_old/T_new (×1.0–4.6; ×8.8 for the dips with the dip absorber). Rerun 2026-12-08: `line_upper_limits.py`, `rgs_shape_freedom.py limits`, `rgs_2019_comparison.py`, `rgs_2019_check.py lines` (o1, o12), `rgs_intervals_2020.py lines`, `o7_triplet_check.py`, `rgs_order2_lines.py`, `fe17_absorption_test.py`, `rgs_targeted_windows.py data/significance`. Fluxes below are in 10⁻⁶ ph cm⁻² s⁻¹, 90%.
+
+**C5 limits.** The 90% emission flux limits are **0.8–15 ×10⁻⁵** ph cm⁻² s⁻¹, not 0.6–3.3 ×10⁻⁵. Examples: Mg XI 0.77, Ne IX 1.0, Ne X 1.7, O VIII 3.7, Mg XII 3.7, O VII r 2.6, N VII 10.8, O VII f 12.9, O VII i 14.3 ×10⁻⁵.
+
+**Buisson et al. (2020) quote observed fluxes, not absorber-corrected ones.**
+- Their lines are Gaussians on a local power law over ±2 Å, with no absorber in the model (§3.2 of arXiv:2007.14407).
+- Our 2019 fluxes × T agree with theirs: N VII 36.4 × 0.25 = 9.2 (theirs 9 −4/+5), O VII r+i+f 65.8 × 0.24 = 15.9 (13 −8/+9), O VIII 8.4 × 0.39 = 3.2 (8 −7/+10).
+- So the 2026-11-24 table "2020 flux vs 2019" compared an absorber-corrected 2020 flux with an observed 2019 flux. Even with the right T it would not be like for like. **The valid comparison is our own 2019 pipeline against 2020**, both corrected with their own absorber:
+
+| line (2019 velocity, FWHM 100) | 2019, this pipeline | 2020 P+S | consistent? |
+|---|---|---|---|
+| N VII Lyα (+650) | 36.4 [25.0, 49.5] | 49.7 [8.0, 101.4] | yes |
+| O VIII Lyα (+400) | 8.4 [3.7, 13.7] | 16.0 [−3.3, 38.1] | yes |
+| O VII r (+450) | 16.6 [5.0, 30.8] | −10.4 [−49.8, 42.1] | yes |
+| O VII i (+450) | 62.0 [43.4, 83.2] | −43.0 [−77.8, 23.2] | see below |
+| O VII f (+450) | 3.7 [−7.1, 17.9] | 63.7 [5.5, 137.0] | 1.4σ |
+| O VII r+i+f | 65.8 [43.8, 90.1] | 22.6 [−62.3, 122.6] | yes |
+
+**O VII i change: 1.7–1.9σ, not 2.4–2.7σ.**
+- In 2020 T ≈ 0.13 at O VII, so the 2020 limit in intrinsic units is about 2× weaker relative to 2019 than before.
+- `o7_triplet_check.py`, velocity profiled:
+  - common velocity: ΔC **3.05** (FWHM 100), p 0.081 (1.7σ); ΔC **3.51** (1000), p 0.061 (1.9σ);
+  - separate velocities: ΔC 1.30 / 1.52, p 0.25 / 0.22 (1.1 / 1.2σ).
+- At a fixed +450 km/s z is 2.5, not 3.7 (+600: 3.0; +900: 3.3; ≤ 1.0 at −900 … +150).
+- **The O VII triplet change is no longer even a strong hint.**
+
+**Dips: the extended N VII emitter is no longer excluded.**
+- In the unabsorbed-line variant (T of P/S, now 0.14 at N VII) the dip flux is −8.1 [−33.8, +35.3], not −2 [−8, 8].
+- The 2019 flux (36) sits at the 90% edge: ΔC ≈ 2.8, about 1.7σ, not ~3σ.
+- A shared flux fits P, S and D for every line (lowest p 0.03).
+- Persistent N VII at rest: +154 [55, 285] (ΔC 8.4).
+
+**Order 2.**
+- 2019 13.53 Å: Ne IX i 8.0 [4.9, 11.5] / Fe XIX 8.3 [5.2, 11.7] (o12, at rest).
+- 2020 Ne IX i −3.2 [−14.4, 9.3], so z ≈ 1.5 (was 1.8).
+- O VIII o12: 9.9 [4.8, 15.5] (2019) vs 15.9 [−3.7, 38.2] (2020).
+- 2020 Fe XVII 17.05 Å: −29.6 [−42.4, −13.7] (o12).
+- Mg XII: 4.1 [1.9, 6.5] (2019 o12) vs 11.9 [0.6, 23.9] (2020 o12).
+
+**Phase D (pion).** The same bug made every pion grid a log ratio (emission relative to the SED, independent of L). All pion results were redone; see `phase_d_results.md`.
+
+**Revised conclusions.**
+1. The 2019 lines are recovered blind (unchanged).
+2. 2020 is consistent with the 2019 intrinsic N VII, O VIII and O VII fluxes. It is not sensitive enough to detect them: in intrinsic units the 2020 90% intervals are 2.5–4× wider than the 2019 ones.
+3. The O VII i/f change and the dip argument against an extended N VII emitter both drop below 2σ.
+4. No line is detected in 2020 (unchanged).
+
 ## Still to do in B1–B5
 - 1σ errors (`error dchi 1`) for the B1 results table (Caruso quotes 1σ).
 - ~~Switch pn SPEX fits to W-stat~~ done: workflow default is wstat for pn and cstat for RGS (`--fit-stat` overrides). Existing pn SPEX C values (B1: 68.6) were C-stat; the B1 W-stat is 55.3.
-- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). ~~Continuum-shape freedom in the RGS fits; targeted windows; 2019 and NICER comparisons~~ done 2026-11-24 (above). Simulations finished (10 008 free-shape, 6 000 targeted); progress page refreshed. Next: Fe K search on the pn dip intervals (NICER comparison); the 2019 observations through the same pipeline (line recovery check).
+- ~~Phase C setup and RGS blind scan~~ done: no significant line (above). C5 limits done (above). Fe XVII test done (none); pn Fe K v2 done: per-interval continuum + instrumental-line nuisance terms, 10⁴ sims, no Fe XXV/XXVI absorption (|EW| < 23 / 26 eV, 90%). ~~Continuum-shape freedom in the RGS fits; targeted windows; 2019 and NICER comparisons~~ done 2026-11-24 (above). Simulations finished (10 008 free-shape, 6 000 targeted); progress page refreshed. ~~Fe K search on the pn dip intervals; the 2019 observations through the same pipeline~~ done (above). RGS order 2 done 2026-12-07 (above). Phase D started 2026-12-07: see `docs/phase_d_results.md`. The 2019 split should be flare / quiet, not dip / non-dip (2019 has no dips).
 - ~~pn/RGS N_H offset~~ explained: Shallow has slightly more soft absorption than Persistent (RGS rate ratio 0.96–0.98 vs pn 1.03).
 - Alternative continuum `dbb + comt` (ΔC comparison).

@@ -22,6 +22,9 @@ Conventions:
 | `07_extract_energy_bands_lc.sh` | Energy-band light curves for the hardness–intensity diagram |
 | `regroup_spectra.sh` | Grouping (optimal or minimum counts) for quick-look fits |
 | `check_spectra.py` | Sanity checks on every extracted spectrum |
+| `08_extract_2019_pn.sh` | 2019 pn spectra (Full observation, no flare filter) for the 2019 SED |
+| `09_nustar_2019.sh` | NuSTAR FPMA/FPMB spectra of the 2019 pairs (`nupipeline`, `nuproducts`; runs in `~/nustar_work`, because NuSTARDAS needs symbolic links that exFAT refuses) |
+| `10_simultaneous_2019.sh`, `simultaneous_gti.py` | Strictly simultaneous pn + NuSTAR spectra (`spec_simult/`): XMM and NuSTAR overlap for only about half of each 2019 observation |
 | `04_extract_spectrum.sh`, `06_extract_flux_resolved_spectra.sh`, `04b_extract_rgs_flux_resolved.sh` | *Superseded* by `05_` and `03b_`; kept because the reduction notebooks call them |
 
 ## 2. Phase A: data checks (`phase_a/`)
@@ -66,10 +69,16 @@ Conventions:
 | `spex_cli/rgs_2019_comparison.py` | Are the 2019 lines (Buisson et al. 2020) present in 2020? |
 | `spex_cli/rgs_2019_check.py` | **Line-recovery check**: the 2019 observations through the same pipeline |
 | `spex_cli/rgs_intervals_2020.py` | 2020 lines interval by interval and combined, with the line in the dips absorbed or not |
+| `spex_cli/o7_triplet_check.py` | O VII triplet 2019 vs 2020 with the velocity free: dead-column coverage, i flux vs velocity, likelihood-ratio test |
+| `spex_cli/rgs_order2_lines.py` | What RGS order 2 adds: lines below 19 Å with order 1 alone and with orders 1+2, 2019 and 2020 (`rgs_2019_check.py` and `rgs_joint_fit.py` take `--orders 12`) |
+| `spex_cli/pion_emission_grid.py` | Phase D: SPEX `pion` emission grids (log ξ, N_H, n) ionised by an XSPEC continuum SED (`sed-xspec`, `grid --xil --nh --den`); reuses finished runs |
+| `spex_cli/pion_emission_fit.py` | Phase D: fit the grids to RGS data on a velocity grid (`fit --lines-only`), and L_ion of an SED (`lion`) |
+| `xspec_cli/pn_sed_2019.py` | 2019 ionising SED: pn alone or with NuSTAR (`--nustar`, `--simult`), three absorber models, L_ion |
+| `xspec_cli/pn_fek_dips.py` | pn Fe K search in the dip intervals (v2 machinery, covering fraction fixed at 1 above 2 keV; `--bkg`, `--noinst`, `--emin`, `--pcf`) |
 
 ## 6. Figures (`plots/`)
 
-`make_phase_b_figures.py`, `make_phase_c_figures.py`, `make_2019_check_figures.py` and `make_interval_figure.py` make the figures. `build_progress_page.py` builds a self-contained HTML results page from them.
+`make_phase_b_figures.py`, `make_phase_c_figures.py`, `make_phase_d_figures.py`, `make_2019_check_figures.py` and `make_interval_figure.py` make the figures. `build_progress_page.py` builds a self-contained HTML results page from them.
 
 ## Tests
 

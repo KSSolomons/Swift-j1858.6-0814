@@ -113,9 +113,10 @@ class Setup:
         tdir = jdir / "fast" / "trans"
         if (tdir / "abs.qdp").exists():
             ab, un = read_adum(tdir / "abs.qdp")[0], read_adum(tdir / "unabs.qdp")[0]
-            # clip to [0, 1]: SPEX hot at 1e-6 keV gives a NEGATIVE absorbed flux in ~5 bins at the O I 23.5 A line core
-            # (a model artefact, see docs); a transmission outside [0, 1] is unphysical
-            self.t_e, self.t_val = ab[:, 0], np.clip(ab[:, 3] / np.maximum(un[:, 3], 1e-300), 0.0, 1.0)
+            # SPEX `plot adum` of a model writes column 4 as LOG10 of the flux (tested 2026-12-08), so the
+            # transmission is 10**(log abs - log unabs); before this fix the ratio of the logs was used, which
+            # overestimated T (e.g. O VII 2019 0.50 instead of 0.24) and so underestimated intrinsic line fluxes
+            self.t_e, self.t_val = ab[:, 0], np.clip(10.0 ** (ab[:, 3] - un[:, 3]), 0.0, 1.0)
         else:
             self.t_e = None
         # per-bin arrays (concatenated over instruments)
@@ -125,6 +126,25 @@ class Setup:
                                                   (p["mu"] + p["b"])[p["binid"] >= 0], p["nbin"]) for p in self.parts])
         self.bkg_bin = np.concatenate([np.bincount(p["binid"][p["binid"] >= 0], p["b"][p["binid"] >= 0], p["nbin"])
                                        for p in self.parts])
+
+    def fold(self, lam, flux, absorbed=True):
+        """Counts per bin (concatenated over instruments) for a photon spectrum flux(lam) in ph m^-2 s^-1 A^-1 on a
+        fine, increasing wavelength grid lam (A); same units and absorber treatment as templates() (whose unit is
+        a 1 ph m^-2 s^-1 line), so fold() of a narrow Gaussian equals templates() of that line."""
+        lam = np.asarray(lam, float)
+        e_edges = HC / lam[::-1]                               # increasing energy at the grid points
+        dl = np.gradient(lam)
+        cum_ph = np.concatenate([[0.0], np.cumsum((flux * dl)[::-1])])   # photons below each energy point
+        e_pts = np.concatenate([[e_edges[0]], e_edges])
+        out = []
+        for p in self.parts:
+            g = np.interp(p["eg2"], e_pts, cum_ph) - np.interp(p["eg1"], e_pts, cum_ph)
+            if absorbed and self.t_e is not None:
+                g = g * np.interp(0.5 * (p["eg1"] + p["eg2"]), self.t_e, self.t_val)
+            ch = (sparse.csr_matrix(g[None, :]) @ p["R"]).toarray().ravel() * p["exp"] * p["insnorm"]
+            sel = p["binid"] >= 0
+            out.append(np.bincount(p["binid"][sel], ch[sel], p["nbin"]))
+        return np.concatenate(out)
 
     def templates(self, lams, vkms):
         """(n_lines x n_bins) counts per bin for a unit-flux Gaussian at each wavelength (relative scale only)."""

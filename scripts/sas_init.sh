@@ -24,11 +24,24 @@ export SAS_PYTHON="${CONDA_BASE}/envs/sas/bin/python"
 _sasdir=$(ls -d "${SAS_TOP}"/xmmsas_22.1.0-* 2>/dev/null | head -n 1)
 if [ -n "${_sasdir}" ] && [ -f "${_sasdir}/setsas.sh" ]; then
     # shellcheck disable=SC1090
-    source "${_sasdir}/setsas.sh" >/dev/null
+    # setsas.sh runs sasversion before the compat library below is on the path; that check fails harmlessly,
+    # but would abort a caller running under `set -e`, so errexit is off while it runs.
+    _errexit=${-//[^e]/}
+    set +e
+    source "${_sasdir}/setsas.sh" >/dev/null 2>&1
+    [ -n "${_errexit}" ] && set -e
+    unset _errexit
 else
     echo "WARNING: no SAS installation found under ${SAS_TOP}" >&2
 fi
 unset _sasdir
+if [ -d "${SAS_TOP}/compat" ]; then
+    export LD_LIBRARY_PATH="${SAS_TOP}/compat:${LD_LIBRARY_PATH}"
+fi
+# 3b. The Ubuntu SAS build bundles libextra/libcfitsio.so.10 linked against Debian's libcurl-gnutls.so.4 (versioned
+# symbols CURL_GNUTLS_3), which Arch/CachyOS does not have. ${SAS_TOP}/compat holds a link libcfitsio.so.10 ->
+# HEASoft's (henv/heasoft/lib, same ABI .so.10, v4.7, linked to the system libcurl); put it first.
+#     mkdir -p ~/sas/compat && ln -sf ~/miniforge3/envs/henv/heasoft/lib/libcfitsio.so.10 ~/sas/compat/
 
 # 4. Project paths
 # shellcheck disable=SC1091

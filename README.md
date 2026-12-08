@@ -23,7 +23,7 @@ A blind line search is easy to fool: a scan over thousands of wavelengths finds 
 - **No significant line in 2020** in the RGS (best: 25.9 Å, global p = 0.06) or in the pn Fe K band (90% limits |EW| < 23 / 26 eV on Fe XXV / XXVI absorption). This holds for every time interval and combination: Persistent, Shallow, dips (with the line in the dips absorbed or not), and all together.
 - **The method recovers the 2019 lines blind.** O VII and N VII are the two highest peaks in the whole 7–28 Å scan, at ΔC 51 and 42, with global p < 2×10⁻⁴ from 6 000 simulations. The fluxes agree with Buisson et al.
 - **The 2020 non-detections of N VII and O VIII are a sensitivity limit**, not a disappearance. Their flux is the same in both years, but the 2020 continuum is about 5× brighter, so the same line gives about 6× less ΔC.
-- **The O VII triplet changed.** In 2019 it is almost all intercombination line (f/i ≈ 0.06: dense, photoionised gas). In 2020 that line is absent (3.7σ), while the total O VII flux is consistent with 2019.
+- **A hint that the O VII triplet changed.** In 2019 it is almost all intercombination line (f/i ≈ 0.06: dense, photoionised gas). In 2020 that line is not detected. With the line velocity left free, the 2019 flux is disfavoured at 2.4–2.7σ; the earlier 3.7σ assumed a fixed velocity that puts the 2020 line on an RGS1 dead column. The total O VII flux is consistent with 2019.
 - **Dips are neutral partial-covering absorption.** The column rises from 1.7 to about 9×10²² cm⁻² with dip depth, with no robust ionised layer. pn and RGS agree. The dips show none of the 2019 lines; an emitter outside the dip absorber at the 2019 N VII flux is excluded at about 3σ.
 - **NICER comparison.** The NICER Fe XXVI absorption (Asai et al. 2024, same month) is in at most ~2σ tension with the pn limit.
 
@@ -36,6 +36,7 @@ docs/
   line_search_plan.md      the analysis plan: problems with the first attempt, phases, pass criteria
   phase_a_results.md       data checks: extraction, backgrounds, masks, bursts and eclipses
   phase_b_results.md       continuum, absorbers, line search, 2019 validation, per-interval tests
+  phase_d_results.md       photoionisation modelling (pion), the 2019 SED with NuSTAR, literature comparison
 notebooks/                 01-07: the SAS reduction, step by step, with outputs
 scripts/                   reduction shell pipeline + Python analysis tools (map: scripts/README.md)
   phase_a/                 data checks
