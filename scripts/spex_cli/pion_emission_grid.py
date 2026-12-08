@@ -71,6 +71,8 @@ def com_text(sed, extra, dump):
         lines += ["com pion"] + [f"com rel {c} " + ",".join(str(m) for m in list(ms) + [k]) for c, ms in rel.items()] + [
             f"par 1 {k} fcov v 0.0", f"par 1 {k} omeg v 1.0", f"par 1 {k} v v {V_RMS}",
             f"par 1 {k} nh v {nh / 1e24:.6g}", f"par 1 {k} xil v {xil:.4f}", f"par 1 {k} hden v {den / 1e14:.6g}"]
+        # optional extra pion settings from the SED file, e.g. abundances: "par 1 {k} 07 v 3" (N at 3x solar)
+        lines += [ln.format(k=k) for ln in sed.get("pion_extra", [])]
     lines += ["calc", "par show", "plot dev null", "plot type model", "plot ux a", "plot uy pa",
               f"plot adum {dump} over", "q"]
     return "\n".join(lines) + "\n"

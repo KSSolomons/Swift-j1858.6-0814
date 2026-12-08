@@ -100,6 +100,11 @@ N_H = 10²² and v = +400, with wavelength windows removed from the data:
 - **The 13.53 Å feature** (Ne IX i or Fe XIX, ~3σ, found with order 2) pushes the lower bound from 10¹² to 10¹³.
   Ne IX has a critical density about 20× higher than O VII, so it probes where O VII has saturated.
 - **Without the 13.53 Å feature:** n ≳ 10¹², and r ≲ 3×10¹² cm.
+- **What `pion` puts at 13.53 Å:** all of it is Ne IX i. Fe XIX is absent at log ξ 1.2.
+  - The model's Ne IX i is about 4, against 8.0 [4.9, 11.5] measured (×10⁻⁶).
+  - At the common +400 km/s it sits at 13.57 Å, against the observed peak at 13.54 Å.
+  - If the feature is Fe XIX, it needs a second, hotter zone (log ξ ≳ 2.5), and the density bound is n ≳ 10¹².
+  - Model Ne IX f/i is 0.23 at 10¹³ and 0.02 at 10¹⁴; the 2019 triplet fit gives about 0.35 (wide errors).
 
 - **Velocity:** +400 km/s. It is within ΔC 1.2 of the best for +300 to +600; 0 km/s is disfavoured by 3.8.
 - **Amplitude:** omeg = 3.2×10⁻⁴ at N_H = 10²², so omeg × N_H ≈ 3×10¹⁸ cm⁻².
@@ -124,6 +129,22 @@ The single-zone model is a compromise (D2.6).
 - **Lines-only fit to 2020** (2020 SED, L_ion = 1.09×10³⁶ erg/s): the best is ΔC 7.0, at log ξ 0.75, n 10¹⁰
   (O VII f dominant). The full template gives 7.8. Both are below the median noise maximum of the line scans
   (~10). No detection.
+- **Per phase** (`pion_emission_fit.py fit ... 2020P_o12 | 2020S_o12 | 2020D_abs | 2020D_unabs --lines-only`,
+  same 2020 grid; Dipping is order 1 only):
+
+| 2020 phase | best ΔC | best fit |
+|---|---|---|
+| Persistent | 6.8 | log ξ 2.5, −1500 km/s (grid edges): noise |
+| **Shallow** | **12.2** | log ξ 0.75, n 10¹⁰, N_H 10²³, +700 km/s; O VII f dominant (132×10⁻⁶ intrinsic) |
+| Dipping, line behind the dip absorber | 5.7 | −1500 km/s (edge): noise |
+| Dipping, line outside it | 5.7 | −1500 km/s (edge): noise |
+| Persistent + Shallow | 7.0 | log ξ 0.75, n 10¹⁰ |
+
+  - The Shallow hint is the Phase C O VII f excess (Shallow: +97 [22, 194] ×10⁻⁶ at +450 km/s, ΔC 5.1), now
+    fitted as low-density gas. That would be a different gas from 2019's: n 10¹⁰ instead of ≳ 10¹³, at
+    r = √(L/nξ) ≈ 4×10¹² cm.
+  - It is not significant without simulations. The blind line scans of single 2020 phases reach ΔC ~15 in
+    noise (Phase C, global p 0.07), and this fit searches ξ, N_H, n, v and four phases.
 - **Same-gas test:** keep n, N_H, r, velocity and covering at the 2019 values. Then ξ ∝ L, so
   log ξ(2020) = 1.25 + log(1.09/5.88) = 0.52.
   - This uses pn-only luminosities in both years. The coarse 2019 grid is the one whose n and N_H values also
@@ -230,12 +251,25 @@ erg/s.
    - Our SED has essentially no UV: the power law is cut below 0.1 keV, and the black body is at 1.5 keV.
    - So n ≳ 10¹³, and with it r ≲ 10¹² cm, assume no strong UV from the disc or the irradiated companion.
    - Buisson et al. flag the same bias without modelling it.
-   - Test, if the "binary-scale" location is to be claimed: add a UV disc component to the SED.
+   - **`pion` cannot test this** (tried 2026-12-08).
+     - Setup: a 3 eV black body with L_UV = 0.1 and 1 × L_X added to the SED, at n = 10¹⁰.
+     - Result: O VII f/i went from 5.0 to 4.0 and 4.4, and Ne IX f/i from 9.1 to 7.8 and 8.8.
+     - Reason: `pion` puts all the radiation at the centre. At the radius where low-density gas would sit
+       (r ~ 10¹⁴ cm), central UV is diluted by about 10⁵.
+     - The UV that matters is local, from the disc surface under the gas (dilution about 0.5).
+   - Rough estimate for that local UV: an irradiated disc at 3×10¹¹ cm absorbing ~0.5% of 1.5×10³⁸ erg/s has
+     T ≈ 10⁴ K. Whether that pumps the O VII and Ne IX f lines (1623 and 1270 Å) needs the He-like calculations
+     of Porquet et al. (2001). Not done.
 2. **The single-zone model misfits the individual lines** (D2.2): N VII about 7× too faint, O VII i about 2× too
    faint, O VII r and O VIII too bright. The O VII G ratio is about 4 in the data and about 1.3 in the model.
    - Possible causes: nitrogen overabundance (CNO-processed material), more than one zone, or resonance-line
      optical depth.
    - Test: a free N abundance, or two zones.
+   - **N at 3× solar** (`sed_2019_nuM2_N3.json` with `pion_extra`, grid `pion_2019_nuM2_N3`; 2026-12-08):
+     - ΔC 96.2 against 81.8 at solar, so +14.4 for one extra parameter (about 3.8σ).
+     - log ξ (1.2), N_H (10²²) and n (10¹⁴; 10¹² disfavoured by 9.4) do not change; v moves to +500.
+     - Predicted N VII rises from 4.6 to 14.4, against 36 measured.
+     - The 10× solar grid is not finished yet (paused at 60 of 61 runs).
 3. **Which absorber the emitter lies behind.** The lines are corrected with the full RGS absorber (Galactic +
    local), the same as the continuum. If the emitter lies outside the local absorber, its intrinsic fluxes, and
    so omeg, are up to about 2× lower in 2019. ΔC, ξ and n do not change.
@@ -281,8 +315,10 @@ erg/s.
 
 ## Still to do
 
-- Free nitrogen abundance (or two zones), to fix the N VII misfit (D2.6.2). This is the cheapest test and could
-  move ξ and n.
+- Free nitrogen abundance: 3× solar improves ΔC by 14.4 without moving ξ, N_H or n. Finish 10× solar
+  (`pion_2019_nuM2_N10`).
+- Significance of the 2020 Shallow hint (ΔC 12.2): `pion_phase_sims.py simulate` / `significance`
+  (1 000 fakes). Not yet run.
 - A UV disc component in the SED (D2.6.1), needed only to claim the binary-scale location as robust.
 - Deferred, because we follow Buisson et al.'s intrinsic-L framing:
   - the absorbed-SED scenario;

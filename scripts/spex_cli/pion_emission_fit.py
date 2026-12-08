@@ -14,7 +14,8 @@ recombination / free-free emission absorbs small mismatches of the FROZEN contin
 the line detections constrain.
 
 Modes:
-  fit <grid.npz> <setup> <out.json> [--lines-only]   setup: 2019_o1 | 2019_o12 | 2020_o1 | 2020_o12
+  fit <grid.npz> <setup> <out.json> [--lines-only]   setup: 2019_o1 | 2019_o12 | 2020_o1 | 2020_o12 |
+                                                     2020P_o12 | 2020S_o12 | 2020D_abs | 2020D_unabs
   lion <sed.json>                         ionising luminosity 1-1000 Ry (13.6 eV - 13.6 keV) of an SED, with cutoffs
 """
 from __future__ import annotations
@@ -49,6 +50,24 @@ def setup(name):
         return F.Setup(joint="joint_Persistent_Shallow", inst=RJ.instruments(iv, "1"))
     if name == "2020_o12":
         return F.Setup(joint="joint_Persistent_Shallow_o12", inst=RJ.instruments(iv, "12"))
+    # single 2020 phases (Phase C interval baselines). Dipping: order 1 only; the line behind the dip absorber
+    # (compact emitter, "abs") or seen through the Persistent/Shallow absorber only (extended emitter, "unabs")
+    if name in ("2020P_o12", "2020S_o12"):
+        # the fast setup matches dump blocks by position, so build the joint one and keep one phase's spectra
+        S = F.Setup(joint="joint_Persistent_Shallow_o12", inst=RJ.instruments(iv, "12"))
+        want = "Persistent" if name[4] == "P" else "Shallow"
+        edges = np.cumsum([0] + [q["nbin"] for q in S.parts])
+        keep = [k for k, q in enumerate(S.parts) if q["name"].endswith(want)]
+        sel = np.concatenate([np.arange(edges[k], edges[k + 1]) for k in keep])
+        S.parts = [S.parts[k] for k in keep]
+        S.n_bin, S.mu_bin, S.bkg_bin = S.n_bin[sel], S.mu_bin[sel], S.bkg_bin[sel]
+        return S
+    if name in ("2020D_abs", "2020D_unabs"):
+        S = F.Setup(joint="joint_Dipping", inst=[("rgs1", "Dipping"), ("rgs2", "Dipping")])
+        if name.endswith("unabs"):
+            ps = F.Setup()
+            S.t_e, S.t_val = ps.t_e, ps.t_val
+        return S
     raise SystemExit(f"unknown setup {name}")
 
 
