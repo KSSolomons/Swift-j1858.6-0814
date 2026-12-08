@@ -30,8 +30,11 @@ corrected ones.
   a shell.
 - **2020.** The same gas lit by the fainter 2020 source would make lines about 10× weaker than in 2019 (ΔC ≈ 0).
   The 2020 data only exclude 20–45 times more gas. So 2020 does not tell us whether the gas left.
-- **Caveat.** The single-zone model does not reproduce the individual lines: it under-predicts N VII by about 7×
-  (D2.6).
+- **Caveat.** At solar abundances the single-zone model under-predicts N VII by about 7× (D2.6). With N at 10×
+  solar it matches N VII, O VII r and O VIII (ΔC 100.7, +18.9 over solar; ξ, N_H and n unchanged), but still
+  under-predicts O VII i by 3×.
+- **2020 Shallow hint** (ΔC 12.2, low-density gas): p = 0.012 for Shallow alone, **p = 0.050 (1.6σ)** over the
+  search as run (all phases). Not significant.
 
 ## D2.1 The method
 
@@ -143,8 +146,23 @@ The single-zone model is a compromise (D2.6).
   - The Shallow hint is the Phase C O VII f excess (Shallow: +97 [22, 194] ×10⁻⁶ at +450 km/s, ΔC 5.1), now
     fitted as low-density gas. That would be a different gas from 2019's: n 10¹⁰ instead of ≳ 10¹³, at
     r = √(L/nξ) ≈ 4×10¹² cm.
-  - It is not significant without simulations. The blind line scans of single 2020 phases reach ΔC ~15 in
-    noise (Phase C, global p 0.07), and this fit searches ξ, N_H, n, v and four phases.
+  - **It is not significant** (`pion_phase_sims.py`, 1 798 noise-only fakes, 2026-12-08). Each fake is a Poisson
+    draw from the frozen-continuum baseline, with each spectrum's continuum scale refitted, then searched exactly
+    as the data were: the same lines-only grid (ξ, N_H, n), v −1500 to +1500 km/s, omeg ≥ 0, in P, S, P + S and
+    the two Dipping cases. The observed values are reproduced (S 12.16).
+
+| subset | observed max ΔC | noise 50 / 90 / 99% |
+|---|---|---|
+| Persistent | 6.8 | 3.7 / 7.9 / 12.4 |
+| **Shallow** | **12.2** | 3.7 / 8.1 / 12.3 |
+| Persistent + Shallow | 7.0 | 3.9 / 7.8 / 13.0 |
+| Dipping, behind absorber | 5.7 | 3.7 / 7.7 / 13.2 |
+| Dipping, outside | 5.7 | 3.6 / 7.5 / 13.3 |
+| any of the five | 12.2 | 6.3 / 10.5 / 15.1 |
+
+- Shallow alone: p = 0.012 (20/1798), 2.3σ.
+- Over all phases (the search as run): **p = 0.050 (88/1798), 1.6σ.**
+- The low-density Shallow gas is therefore not claimed. Output: `products/0865600201/phase_d/pion_2020/phase_sims/`.
 - **Same-gas test:** keep n, N_H, r, velocity and covering at the 2019 values. Then ξ ∝ L, so
   log ξ(2020) = 1.25 + log(1.09/5.88) = 0.52.
   - This uses pn-only luminosities in both years. The coarse 2019 grid is the one whose n and N_H values also
@@ -269,7 +287,13 @@ erg/s.
      - ΔC 96.2 against 81.8 at solar, so +14.4 for one extra parameter (about 3.8σ).
      - log ξ (1.2), N_H (10²²) and n (10¹⁴; 10¹² disfavoured by 9.4) do not change; v moves to +500.
      - Predicted N VII rises from 4.6 to 14.4, against 36 measured.
-     - The 10× solar grid is not finished yet (paused at 60 of 61 runs).
+   - **N at 10× solar** (grid `pion_2019_nuM2_N10`, fit `fit_2019_o12_lines_nuM2_N10.json`; 2026-12-08):
+     - ΔC 100.7: +18.9 over solar, but only +4.5 over 3×. The data favour supersolar N, without fixing how much.
+     - log ξ 1.2, N_H 10²², n 10¹⁴ unchanged (10¹² disfavoured by 8.4, 10¹⁵ within 0.5); v +600 km/s.
+     - Predicted vs measured (10⁻⁶ ph cm⁻² s⁻¹): N VII 37.5 vs 36.4 [25.0, 49.5]; O VII r 15.8 vs 16.6;
+       O VIII 9.8 vs 8.4; O VII i 20.5 vs 62.0 [43.4, 83.2]; Ne IX i 3.3 vs 8.0.
+     - N is now matched. The remaining misfit is O VII i (and Ne IX i), so the high i/r ratios, which also drive
+       the density, are what a second zone or the UV pumping of D2.6.1 would have to explain.
 3. **Which absorber the emitter lies behind.** The lines are corrected with the full RGS absorber (Galactic +
    local), the same as the continuum. If the emitter lies outside the local absorber, its intrinsic fluxes, and
    so omeg, are up to about 2× lower in 2019. ΔC, ξ and n do not change.
@@ -315,10 +339,10 @@ erg/s.
 
 ## Still to do
 
-- Free nitrogen abundance: 3× solar improves ΔC by 14.4 without moving ξ, N_H or n. Finish 10× solar
-  (`pion_2019_nuM2_N10`).
-- Significance of the 2020 Shallow hint (ΔC 12.2): `pion_phase_sims.py simulate` / `significance`
-  (1 000 fakes). Not yet run.
+- ~~Free nitrogen abundance~~: done (D2.6.2). 10× solar matches N VII; O VII i remains 3× under-predicted.
+  Optional: a 30× grid, or a free-N fit between 3× and 10×, for an abundance range.
+- ~~Significance of the 2020 Shallow hint~~: done, p = 0.050 over all phases (D2.3).
+- Two-zone `pion` fit for the O VII i / Ne IX i excess (D2.6.2).
 - A UV disc component in the SED (D2.6.1), needed only to claim the binary-scale location as robust.
 - Deferred, because we follow Buisson et al.'s intrinsic-L framing:
   - the absorbed-SED scenario;
